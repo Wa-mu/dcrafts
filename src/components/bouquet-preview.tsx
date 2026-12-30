@@ -115,14 +115,39 @@ export function BouquetPreview({ design }: { design: BouquetDesign }) {
   const flowers = sampleBlooms(design.blooms);
   const total = design.blooms.reduce((sum, b) => sum + b.quantity, 0);
   if (!flowers.length) return null;
+  const main = flowers[0].main ? flowers[0] : undefined;
   const n = flowers.length;
   const radius = Math.min(46, 107 / Math.sqrt(n));
   const points = flowers
     .map((flower, i) => {
+      if (main && i === 0)
+        return { ...flower, i, x: 160, y: 94, featured: true };
+      if (main && n <= 9) {
+        // Fan a small bouquet out behind its center so the wrap doesn't
+        // hide the second flower in a two-stem arrangement.
+        const angle =
+          n === 2
+            ? -2.6
+            : n === 3
+              ? i === 1
+                ? -2.7
+                : -0.44
+              : ((i - 1) * 2 * Math.PI) / (n - 1) - Math.PI / 2;
+        return {
+          ...flower,
+          i,
+          featured: false,
+          x: 160 + 80 * Math.cos(angle),
+          y:
+            89 +
+            Math.min(43, Math.max(radius * 1.15 - 83, 54 * Math.sin(angle))),
+        };
+      }
       const angle = i * 2.4 - 0.65;
       const d = n === 1 ? 0 : Math.sqrt((i + 0.28) / n);
       return {
         ...flower,
+        featured: false,
         i,
         x: 160 + Math.cos(angle) * d * (116 - radius * 0.55),
         y: Math.max(
@@ -131,10 +156,11 @@ export function BouquetPreview({ design }: { design: BouquetDesign }) {
         ),
       };
     })
-    .sort((a, b) => a.y - b.y);
+    .sort((a, b) => Number(a.featured) - Number(b.featured) || a.y - b.y);
   const paper = "url(#" + id + "paper)";
   const bow = "url(#" + id + "bow)";
   const caption =
+    (main ? "Main flower · " + main.name + " (" + main.color + "). " : "") +
     design.blooms
       .map((b) => b.quantity + " × " + b.name + " (" + b.color + ")")
       .join(", ") +
@@ -232,7 +258,7 @@ export function BouquetPreview({ design }: { design: BouquetDesign }) {
         {points.map((p) => (
           <g
             key={p.i}
-            transform={`translate(${p.x} ${p.y}) scale(${radius / 33}) rotate(${(p.i % 5) * 13 - 22})`}
+            transform={`translate(${p.x} ${p.y}) scale(${(radius * (p.featured ? 1.26 : 1)) / 33}) rotate(${p.featured ? 0 : (p.i % 5) * 13 - 22})`}
           >
             <circle cy="4" r="29" fill="#4c322a" opacity=".13" />
             <Bloom name={p.name} ink={id + p.i} />

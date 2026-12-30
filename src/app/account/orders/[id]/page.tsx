@@ -16,7 +16,9 @@ export default async function Detail({
   const { client, user } = await requireUser();
   const { data: o, error } = await client
     .from("orders")
-    .select("*,order_items(id,product_name_snapshot,quantity,customization_snapshot,line_total_centavos),payments(*),order_status_history(*)")
+    .select(
+      "*,order_items(id,product_name_snapshot,quantity,customization_snapshot,line_total_centavos),payments(*),order_status_history(*)",
+    )
     .eq("id", id)
     .maybeSingle();
   if (error || !o) notFound();
@@ -87,6 +89,8 @@ export default async function Detail({
         <div className="line" key={i.id}>
           <div>
             {i.product_name_snapshot} × {i.quantity}
+            {(i.customization_snapshot as { main_flower?: boolean })
+              ?.main_flower && <strong className="block">Main flower</strong>}
             <small>
               {Object.values(
                 (

@@ -1,6 +1,6 @@
 # Task tracker
 
-Application code for phases 01–12 has been exercised locally. Migrations 00100–00900 are applied locally. The last hosted verification covered 00100–00500 only. See the handoff for current checks. Status legend: [ ] pending, [x] verified complete.
+Application code for phases 01–12 has been exercised locally. Migrations 00100–01000 are applied locally. The last hosted verification covered 00100–00500 only. See the handoff for current checks. Status legend: [ ] pending, [x] verified complete.
 
 - [x] P01 — [Project initialization](../prompts/PHASE_01_SETUP.md) (Codex)
 - [x] P02 — [Design system and layout shells](../prompts/PHASE_02_DESIGN.md) (Antigravity)
@@ -36,3 +36,5 @@ See [the project scope](PROJECT.md) for owner inputs and blockers.
 - [x] Prepared the [release checklist](DEPLOYMENT.md), hosted build configuration checks, preview indexing controls and storefront fallback for missing bouquet setup. Verified a simulated preview build, rejection of invalid settings, local production demo, Chrome smoke checks and 11 unit tests. Hosted checks under P12 remain pending.
 - [x] Added flower color choices to the shop and mixed builder, wrap and ribbon colors, and a live illustration that follows the cart through checkout. Verified color options, mixed shades, edit restoration and server order snapshots with the [demo smoke test](../tests/finance-smoke.mjs) and [SQL fixture](../supabase/tests/bouquet.sql).
 - [x] Restored local API access after the Windows port returned empty replies. Added [Start Dcrafts.cmd](../Start%20Dcrafts.cmd), startup checks, gateway recovery and cart readiness handling. Verified a fresh demo process, warm launcher, simulated gateway recovery and full browser checks. Docker Desktop was already running.
+- [x] Added main flower selection by shade, a centered preview, fallback on removal, cart edit persistence and server validation. Verified the checkout marker in Chrome and the order snapshot and reservations in SQL. Applied migration 01000 locally only.
+- [x] Added a [read-only release report](../scripts/release-readiness.sql), reusable verification commands, manual CI reruns, a PR checklist and [feature update instructions](TESTING.md). The local demo correctly flagged demo content, missing production stems and missing policies. Hosted preview and launch remain pending.

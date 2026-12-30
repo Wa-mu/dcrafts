@@ -1,6 +1,7 @@
 import type { BouquetDesign } from "./bouquet";
 export type Line = {
   variant?: string;
+  main_variant?: string;
   stems?: { variant: string; quantity: number }[];
   quantity: number;
   options?: string[];
@@ -17,13 +18,36 @@ export type BasketEntry = {
   lead?: number;
 };
 export type Quote = {
-  items: { name: string; unit: number; quantity: number }[];
+  items: {
+    name: string;
+    unit: number;
+    quantity: number;
+    variant?: string;
+    customization?: { bouquet?: number; main_flower?: boolean };
+  }[];
   subtotal: number;
   discount: number;
   fee: number;
   total: number;
   earliest: string;
 };
+// During a rolling release an older database might ignore the designation.
+// Match each reviewed flower to its own bouquet, even for repeated variants.
+export function confirmsMainFlowers(lines: Line[], quote: Quote) {
+  return lines
+    .filter((line) => line.stems)
+    .every(
+      (line, index) =>
+        !line.main_variant ||
+        quote.items.some(
+          (item) =>
+            item.variant === line.main_variant &&
+            item.customization?.bouquet === index + 1 &&
+            item.customization?.main_flower === true,
+        ),
+    );
+}
+
 export const money = (value: number) =>
   new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
     value / 100,
@@ -35,6 +59,16 @@ export function parseBasket(raw: string | null): BasketEntry[] {
     return Array.isArray(parsed)
       ? parsed
           .map((x) => {
+            if (
+              x?.line?.main_variant !== undefined &&
+              (typeof x.line.main_variant !== "string" ||
+                !Array.isArray(x.line.stems) ||
+                !x.line.stems.some(
+                  (s: { variant?: string }) =>
+                    s?.variant === x.line.main_variant,
+                ))
+            )
+              delete x.line.main_variant;
             // An outdated local preview must never prevent cart recovery.
             if (x?.design !== undefined && !validDesign(x.design))
               delete x.design;
@@ -112,6 +146,7 @@ function validDesign(value: BouquetDesign | null) {
       (b) =>
         typeof b?.name === "string" &&
         typeof b.color === "string" &&
+        (b.main === undefined || typeof b.main === "boolean") &&
         Number.isInteger(b.quantity) &&
         b.quantity >= 1 &&
         b.quantity <= 99,

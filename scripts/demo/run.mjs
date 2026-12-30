@@ -1,6 +1,7 @@
 // Only the Docker project for this checkout. Never use .env.local for seeding.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
+import { setTimeout as sleep } from "node:timers/promises";
 import { parseEnv } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 
@@ -23,9 +24,19 @@ const admin = createClient(env.API_URL, env.SERVICE_ROLE_KEY, {
 });
 async function demoUser(role) {
   const email = role + "@dcrafts.example.invalid";
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
-  if (error) throw error;
-  const prior = data.users.find((u) => u.email === email);
+  // Auth can briefly retain a stale DB connection after a local restart.
+  // Retry the read only. Never retry creating an identity.
+  let users = await admin.auth.admin.listUsers({ perPage: 1000 });
+  for (
+    let i = 0;
+    i < 3 && users.error && (users.error.status ?? 0) >= 500;
+    i++
+  ) {
+    await sleep(1000);
+    users = await admin.auth.admin.listUsers({ perPage: 1000 });
+  }
+  if (users.error) throw users.error;
+  const prior = users.data.users.find((u) => u.email === email);
   if (prior && prior.app_metadata.dcrafts_demo !== role)
     throw new Error("Reserved demo identity already in use.");
   if (prior) return prior.id;

@@ -19,6 +19,8 @@ The [finance walkthrough](docs/FINANCE_DEMO.md) lists sample totals, sample imag
 
 ## Preparing a release
 
+For future feature changes see the [update and testing workflow](docs/TESTING.md). Run `npm run verify` in a clean checkout. Run `npm run smoke:demo` against a running local production demo with the original sample data.
+
 Follow the [deployment checklist](docs/DEPLOYMENT.md) for separate preview and production settings, migration order, trial orders and rollback. Use Node 24 and `npm run build`. With hosted variables exported in the shell, `npm run check:deploy` checks their format without contacting Supabase. Keep demo data local.
 
 ## Local development

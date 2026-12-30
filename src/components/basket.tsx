@@ -14,6 +14,7 @@ import {
   type Quote,
   type Line,
   readBasket,
+  confirmsMainFlowers,
 } from "@/lib/basket";
 import { review, submit } from "@/app/checkout/actions";
 import { saveBasket, useBasket } from "./use-basket";
@@ -252,6 +253,12 @@ export function Basket({
         return;
       }
       const quote = result.quote;
+      if (!confirmsMainFlowers(payload.lines, quote)) {
+        fail(
+          "We couldn’t confirm your main flower. Your cart is saved. Please try again later.",
+        );
+        return;
+      }
       setMinimum(quote.earliest);
       if (payload.date < quote.earliest) {
         fail("Select " + quote.earliest + " or a later date.", "date");
@@ -556,7 +563,12 @@ export function Basket({
                 )}
                 {checked.quote.items.map((line, i) => (
                   <div className="row" key={i}>
-                    {line.name} × {line.quantity}
+                    <span>
+                      {line.name} × {line.quantity}
+                      {line.customization?.main_flower && (
+                        <small>Main flower</small>
+                      )}
+                    </span>
                     <strong>{money(line.unit * line.quantity)}</strong>
                   </div>
                 ))}

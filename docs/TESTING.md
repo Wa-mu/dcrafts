@@ -1,6 +1,14 @@
 # Verification and release gates
 
-Add scripts as dependencies become needed: npm run lint, npm run typecheck, npm run build, npm run test (unit/integration), npm run test:e2e (Playwright or equivalent). Document exact commands in README after implementation. Use isolated dev/test DB and synthetic fixture data; never use real customer data or production secrets in CI.
+Use Node 24 and an isolated local database with synthetic data. Keep hosted credentials and customer records out of CI.
+
+## Future feature updates
+
+1. Record the shopper or staff action to support, expected result, and a failure case. Review the affected database policies, catalog assumptions and saved carts. Add a regression test before shipping a fix.
+2. Add a new timestamped migration for schema or RPC changes. Preserve previously applied migration files. Verify the current app still works against the upgraded database, then test the new app with older carts and orders. Keep monetary calculations in the server quote.
+3. Run `npm run verify` in a clean checkout after `npm ci`. It runs lint, type checking, unit tests and the production build. Stop any local production server sharing that checkout before building. The [Verify workflow](../.github/workflows/verify.yml) also runs each SQL fixture in a fresh local Supabase stack and executes the read-only release report. It can be rerun manually and never publishes the app.
+4. Start the [production demo](../README.md) with fresh synthetic data and run `npm run smoke:demo` in another terminal. Set `CHROME_PATH` if needed. This command targets loopback and checks sample prices, the seeded day's reports and account flows. Use a disposable checkout and database if existing sample data has changed. Preserve the existing local orders.
+5. Record test evidence, any environment or migration changes, and recovery steps in the [change checklist](../.github/pull_request_template.md) or handoff. For a release record the commit, previous working commit, migration versions and outstanding approvals. Follow [deployment and rollback](DEPLOYMENT.md) for the target environment.
 
 | Area | Minimum tests |
 |---|---|
@@ -11,7 +19,7 @@ Add scripts as dependencies become needed: npm run lint, npm run typecheck, npm 
 | RLS/storage | anonymous vs user A/user B/admin, forbidden update/status/role, guessed order IDs, proof uploads wrong type/oversize/path, private signed URL |
 | Payments | false screenshot not paid, duplicate reference, mismatched amount, admin verify/reject, cancellation/expiry race, audit, refund/revenue |
 | POS | cash insufficient/change, discount limit, custom line, one transaction on retry, stock shared with web, history/print, no offline writes |
-| Bouquet | allowed flower/color/quantity/wrap/ribbon/date and server recomputation; snapshot preserved after price change |
+| Bouquet | Flower, shade, main variant, quantity, wrap, ribbon, date, server pricing, cart edits and historical order snapshots |
 | PWA | manifest/icons/install, offline fallback, private data excluded, network recovery |
 | Deployment | environment separation, no secrets in bundle or Git, migration dry-run and recovery, production build, preview smoke tests |
 

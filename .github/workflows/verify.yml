@@ -1,5 +1,5 @@
 name: Verify
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -12,10 +12,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - run: npm run verify
   database:
     runs-on: ubuntu-latest
     steps:
@@ -28,3 +25,5 @@ jobs:
           for file in supabase/tests/*.sql; do
             docker exec -i supabase_db_dcrafts psql -v ON_ERROR_STOP=1 -U postgres -d postgres < "$file"
           done
+      - name: Check release report on an empty local database
+        run: docker exec -i supabase_db_dcrafts psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres < scripts/release-readiness.sql

@@ -82,6 +82,7 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   await go(mixed);
   assert.match(await content(), /5 stems/);
   assert.match(await preview(), /5 × Blush Daisy \(Blue\)/);
+  assert.match(await preview(), /Main flower · Blush Daisy \(Blue\)/);
   await pick(".finish-option select", "Lavender");
   await pick(".finish-option + .finish-option select", "Pink");
   assert.match(await preview(), /Lavender paper wrap, Pink satin ribbon/);
@@ -96,6 +97,18 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
     await js('document.querySelector(".stem-list").innerText'),
     /Blush Daisy/,
   );
+  await pick(".main-flower select", "Blush Daisy · Pink");
+  assert.match(await preview(), /Main flower · Blush Daisy \(Pink\)/);
+  await js(
+    "document.querySelector('button[aria-label=\"Remove all Blush Daisy Pink\"]').click()",
+  );
+  await sleep(180);
+  assert.match(await preview(), /Main flower · Blush Daisy \(Blue\)/);
+  await js(
+    "document.querySelector('button[aria-label=\"Add Blush Daisy\"]').click()",
+  );
+  await sleep(180);
+  await pick(".main-flower select", "Blush Daisy · Pink");
   const sample = await preview();
   await js('document.querySelector("#arrangement").requestSubmit()');
   await sleep(900);
@@ -151,6 +164,15 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   );
   await sleep(250);
   assert.match(await content(), /455\.00/);
+  await pick(".main-flower select", "Velvet Rose");
+  assert.match(await preview(), /Main flower · Velvet Rose \(Red\)/);
+  assert.match(await content(), /455\.00/);
+  await size(320);
+  assert.ok(
+    await js("document.documentElement.scrollWidth<=innerWidth"),
+    "Main flower overflow",
+  );
+  await size(1280);
   await js(
     'document.querySelector("#arrangement textarea").value="Congratulations"; document.querySelector("#arrangement").requestSubmit()',
   );
@@ -172,6 +194,12 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   );
   await sleep(1200);
   assert.match(await content(), /Bouquet 1 · Velvet Rose/);
+  assert.match(
+    await js(
+      "document.querySelector(\"[aria-label='Review order']\").innerText",
+    ),
+    /Velvet Rose[^×]+× 1\s*Main flower/,
+  );
   assert.match(await content(), /Reviewed total\s*₱335\.00/);
   console.log("Single stems, mix, edit and server checkout quote PASSED.");
   assert.equal(

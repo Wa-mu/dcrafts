@@ -6,6 +6,8 @@
     "dev": "next dev",
     "demo": "node scripts/demo/local.mjs",
     "test": "node --test tests/*.test.mjs",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build",
+    "smoke:demo": "node tests/browser-smoke.mjs --demo",
     "check:deploy": "node scripts/check-deployment.mjs",
     "build": "node scripts/check-deployment.mjs --if-hosted && next build",
     "start": "next start",

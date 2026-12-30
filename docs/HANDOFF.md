@@ -2,12 +2,12 @@
 
 The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Local startup
+## Main flower and release preparation
 
-Open the [shop](http://127.0.0.1:3000/shop) or double-click `Start Dcrafts.cmd` in the project folder to start or recover it. The [demo instructions](../README.md) cover setup. Docker reported a healthy gateway but Windows received empty replies on 54321. Restarting only `supabase_kong_dcrafts` restored the catalog. The new launcher checks the host port before reusing an existing demo. Bouquet controls wait for cart hydration.
+The [local builder](http://127.0.0.1:3000/custom-bouquet) lets shoppers pick a selected stem and shade as the main flower. Review the preview, edit the cart and check the server quote. See D17 and the [deployment sequence](DEPLOYMENT.md). The Windows launcher is `Start Dcrafts.cmd`.
 
-Production demo start, warm Windows launcher, simulated empty-reply recovery, both local addresses, lint, TypeScript, 14 tests and Chrome smoke checks passed. Chrome covered the color builder, edits, server quote, staff finance and offline behavior. Starting Docker Desktop from a fully stopped state and fresh installation were not exercised. See D15 and D16 for color setup and local recovery.
+Applied 01000 locally only. Restarting the local database restored its Windows port. Auth briefly returned an error after restart, so the launcher now retries the user lookup on server errors. Production demo build, lint, type checks, 17 unit tests, Chrome smoke tests and rollback-only order SQL passed. The production dependency audit found no vulnerabilities.
 
 ## Before release
 
-No remote database change or deployment was performed. Confirm the hosting plan and stable preview origin, authorize an isolated preview and review migrations 00600–00900 against the last verified development state. Back up first. Rotate the OAuth secret, verify Google login and checkout return, confirm owner identity before granting admin access and test private proof uploads. Obtain approved catalog, costs, payment details, policies and finance assumptions before live sales. See [open tasks](TASKS.md).
+The [release report](../scripts/release-readiness.sql) flagged the expected demo records, missing production stem category stock and absent policy text locally. No hosted change or deployment was performed. Confirm the host and preview origin, review 00600–01000 against the last verified hosted state and back up before approved migration. Verify Google and payment proof flows, rotate OAuth credentials and confirm the admin identity, catalog, merchant details, policies and finance assumptions. See [future updates](TESTING.md) and [remaining tasks](TASKS.md).

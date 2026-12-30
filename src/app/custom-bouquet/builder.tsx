@@ -82,6 +82,9 @@ function Picker({
           .map((s) => [s.id, Math.min(initialCount, s.available)]),
     ),
   );
+  const [mainId, setMainId] = useState(
+    prior?.line.main_variant ?? prior?.line.stems?.[0]?.variant ?? initial,
+  );
   const [options, setOptions] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       groups.map((group) => {
@@ -103,10 +106,12 @@ function Picker({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const selected = stems.filter((s) => picks[s.id] > 0);
+  const main = selected.find((s) => s.id === mainId) ?? selected[0];
   const choices = finish.options.filter((o) => o.id === options[o.group_key]);
   const design = designFor(
     selected.map((s) => ({
       name: s.name,
+      main: s.id === main.id,
       color: s.color || s.label,
       quantity: picks[s.id],
     })),
@@ -147,6 +152,9 @@ function Picker({
     );
   }
   function change(id: string, qty: number) {
+    if (qty > 0 && !main) setMainId(id);
+    if (qty === 0 && main?.id === id)
+      setMainId(selected.find((s) => s.id !== id)?.id ?? "");
     setPicks({ ...picks, [id]: qty });
     setError("");
   }
@@ -307,7 +315,8 @@ function Picker({
         id="arrangement"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!count || missing.length || unavailable || saving) return;
+          if (!main || !count || missing.length || unavailable || saving)
+            return;
           const cart = readBasket();
           if (
             JSON.stringify(cart) !== JSON.stringify(items) ||
@@ -323,6 +332,11 @@ function Picker({
             estimate: total,
             lead,
             choices: [
+              "Main flower · " +
+                main.name +
+                " (" +
+                (main.color || main.label) +
+                ")",
               ...selected.map(
                 (s) =>
                   picks[s.id] + " × " + s.name + " · " + (s.color || s.label),
@@ -331,6 +345,7 @@ function Picker({
             ],
             line: {
               variant: finish.id,
+              main_variant: main.id,
               quantity: copies,
               stems: selected.map((s) => ({
                 variant: s.id,
@@ -363,6 +378,25 @@ function Picker({
             <Flower2 aria-hidden />
             Add your first stem to begin.
           </p>
+        )}
+        {main && (
+          <div className="main-flower">
+            <ColorSelect
+              label="Main flower"
+              value={main.id}
+              onChange={setMainId}
+              items={selected.map((s) => ({
+                id: s.id,
+                color: s.color,
+                label: s.name + " · " + (s.color || s.label),
+              }))}
+            />
+            <small>
+              {selected.length === 1
+                ? "Add another flower or shade to choose which goes in the center."
+                : "Choose the flower to feature in the center. The price stays the same."}
+            </small>
+          </div>
         )}
         {count > 0 && (
           <div className="stem-list">

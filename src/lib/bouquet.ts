@@ -37,7 +37,7 @@ export function choiceName(group: string) {
 }
 
 export type BouquetDesign = {
-  blooms: { name: string; color: string; quantity: number }[];
+  blooms: { name: string; color: string; quantity: number; main?: boolean }[];
   wrap: string;
   ribbon: string;
 };
@@ -56,10 +56,12 @@ export function designFor(
 // Interleave different varieties. Large orders use a representative sample
 // to bound drawing work and keep individual flowers legible.
 export function sampleBlooms(blooms: BouquetDesign["blooms"]) {
+  const main = blooms.find((b) => b.main);
+  const ordered = main ? [main, ...blooms.filter((b) => b !== main)] : blooms;
   const sample: BouquetDesign["blooms"] = [];
   for (let layer = 0; layer < 25; layer++) {
     const before = sample.length;
-    for (const flower of blooms) {
+    for (const flower of ordered) {
       if (flower.quantity > layer) sample.push(flower);
       if (sample.length === 25) return sample;
     }

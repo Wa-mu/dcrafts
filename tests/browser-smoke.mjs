@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const baseUrl = process.env.SMOKE_BASE_URL || "http://127.0.0.1:3006";
+const demo = process.argv.includes("--demo") || process.env.SMOKE_DEMO === "1";
+const baseUrl = demo ? "http://127.0.0.1:3000" : process.env.SMOKE_BASE_URL || "http://127.0.0.1:3006";
 const chromePath =
   process.env.CHROME_PATH ||
   "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
@@ -331,7 +332,7 @@ try {
   }
   console.log("Protected route redirects PASSED.");
 
-  if (process.env.SMOKE_DEMO === "1") {
+  if (demo) {
     const { financeSmoke } = await import("./finance-smoke.mjs");
     await financeSmoke({navigate,evalJs,cdp,sleep,baseUrl});
   }

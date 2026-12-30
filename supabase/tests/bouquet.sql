@@ -42,10 +42,22 @@ begin
  exception when others then if sqlerrm not like 'Insufficient available stock%' then raise; end if; end;
  begin perform order_quote(jsonb_set(payload,'{lines}',jsonb_build_array(line,jsonb_build_object('variant',rose,'quantity',2)))); raise exception 'Loose stem overbooking';
  exception when others then if sqlerrm not like 'Insufficient available stock%' then raise; end if; end;
+ if exists(select from jsonb_array_elements(quote->'items') i where i->'customization' ? 'main_flower')
+   then raise exception 'Legacy quote changed'; end if;
+ begin perform order_quote(jsonb_set(payload,'{lines,0,main_variant}',to_jsonb(posy))); raise exception 'Unselected main accepted';
+ exception when others then if sqlerrm<>'Choose a main flower from this bouquet' then raise; end if; end;
+ begin perform order_quote(jsonb_set(payload,'{lines,0,main_variant}','null')); raise exception 'Null main accepted';
+ exception when others then if sqlerrm<>'Choose a main flower from this bouquet' then raise; end if; end;
+ payload:=jsonb_set(payload,'{lines,0,main_variant}',to_jsonb(iris));
+ quote:=order_quote(payload);
+ if (quote->>'total')::int<>65000 or jsonb_array_length(quote->'items')<>3
+    or (select count(*) from jsonb_array_elements(quote->'items') i where i->'customization'->>'main_flower'='true')<>1
+    then raise exception 'Main flower pricing or selection incorrect'; end if;
  oid:=place_order(payload,quote,gen_random_uuid());
  if (select count(*) from order_items where order_id=oid and customization_snapshot->>'bouquet'='1')<>3
    or not exists(select from order_items where order_id=oid and variant_id=finish and customization_snapshot->>'message'='For you'
      and customization_snapshot->'options' @> '{"wrap":"Blue silk","ribbon":"Sage satin"}')
+   or not exists(select from order_items where order_id=oid and variant_id=iris and customization_snapshot->>'main_flower'='true')
    or not exists(select from order_items where order_id=oid and variant_id=rose and product_name_snapshot like '% / Pink')
    or (select reserved_qty from product_variants where id=rose)<>4 then raise exception 'Incorrect snapshot or reserve'; end if;
  perform advance_order(oid,'cancelled');
