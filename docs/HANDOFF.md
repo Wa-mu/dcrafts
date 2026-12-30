@@ -1,16 +1,16 @@
 # D’Crafts handoff · 2026-12-30
 
-The owner selected the public [Wa-mu/dcrafts repository](https://github.com/Wa-mu/dcrafts). Continue from its main branch. Keep local settings, original JPEGs and real customer data out of Git.
+The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Local demo
+## Current demo
 
-Open [the shop](http://127.0.0.1:3000/shop) and [choose a demo role](http://127.0.0.1:3000/login). The production build runs on loopback against local Docker Supabase. Restart with `npm.cmd run demo -- --production` after starting the stack. [Setup and verification](../README.md) and [sample totals and photos](FINANCE_DEMO.md) are documented.
+- [Build a bouquet](http://127.0.0.1:3000/custom-bouquet) mixes 20 individual pipe-cleaner stems. The [shop](http://127.0.0.1:3000/shop) also has five arrangements. Four optimized studio photos are preserved. The [22 generated sample images and prompts](../scripts/demo/flowers/README.md) are for the demo.
+- Use [demo login](http://127.0.0.1:3000/login) for shopper and staff sessions. The sample day is 2026-12-30. Existing orders and stock survive restarts. See [setup](../README.md) and [finance and bouquet checks](FINANCE_DEMO.md).
+- The local stack has migrations 00100–00900. Apply missing migrations with `npx.cmd --yes supabase@3.8.0 migration up --local` before running `npm.cmd run demo -- --production`. See [D12](DECISIONS.md) for grouped checkout and inventory handling.
 
-- Six local products use four studio photos and three reference photos. The demo keeps edits on restart. The sample day here is 2026-12-30. The drawer remains open. A reversal and corrected close on 2026-12-28 show how corrections work.
-- Finance lives in `src/app/admin/reports`, `src/lib/finance.ts` and migrations 00600–00800. Reports and CSV share the same staff-only activity query. See [D10–D11](DECISIONS.md) for cost timing and demo isolation.
-- Lint, typecheck, production build, six unit tests, production dependency audit, access/commerce/finance SQL suites and the two-buyer stock race passed. Chrome passed 12 public routes at desktop and mobile widths, guest cart, protected redirects, service worker and offline checks, both demo roles, finance at 320/768/1280px and CSV reconciliation. Tested a real local expense, reversal and adjusted close through the UI.
+## Verified locally
 
-[GitHub Actions verified the app and database on main](https://github.com/Wa-mu/dcrafts/actions/runs/52720352048). CI and the demo use Supabase CLI 3.8.0 through npm to avoid a release lookup rate limit. A fresh install also passed a local build with no environment file.
+Production build, lint, TypeScript, six unit tests and SQL access, commerce, finance and bouquet tests passed. Chrome checked desktop and mobile routes, all 20 stem images, a ₱455 bouquet edited to ₱335 through checkout review, finance, redirects and offline behavior with no console errors. SQL verified grouped order placement, reservations and release on cancellation. Check the [latest GitHub run](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml) for CI.
 
 ## Next work
 

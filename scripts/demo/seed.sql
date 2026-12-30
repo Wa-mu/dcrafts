@@ -23,9 +23,9 @@ begin
   ('bouquets','crimson','Crimson Kiss','Velvet red blooms, pink lilies and tiny white flowers in a deep red wrap.',0,true,array['Anniversary','Valentine''s Day']),
   ('bouquets','violet','Violet Lilies','Hand-shaped purple and white chenille lilies tied with a sheer ribbon.',0,true,array['Birthday','Graduation']),
   ('custom','garden','Mixed Garden','Choose a wrap and ribbon for a hand-tied mix of bright flowers and little white daisies.',2,true,array['Birthday','Thank you']),
-  ('bouquets','sky','Sky Blue Posy','Sunflower and ivory rose in a powder blue wrap. Sample photo by MERAKI BOUQUET on Unsplash.',0,false,array['Graduation','Thank you']),
-  ('stems','daisy','Blush Daisy','A pink gerbera stem for a tiny vase. Fresh flower reference photo by Maria Lupan on Unsplash.',0,false,array['Thank you']),
-  ('custom','sunshine','Golden Sunflowers','Choose a finish for a sunny yellow bouquet. Fresh flower reference photo by Nur demirbaş on Unsplash.',1,false,array['Graduation','Birthday'])
+  ('bouquets','sky','Sky Blue Posy','A pipe-cleaner sunflower and ivory rose in a powder blue wrap. AI-generated sample image.',0,false,array['Graduation','Thank you']),
+  ('stems','daisy','Blush Daisy','A single pink pipe-cleaner daisy with a golden center. AI-generated sample image.',0,false,array['Thank you']),
+  ('custom','sunshine','Golden Sunflowers','Choose a finish for three golden pipe-cleaner sunflowers. AI-generated sample image.',1,false,array['Graduation','Birthday'])
  ) as x(category,s,n,description,lead,featured,tags) join categories c on c.slug='demo-'||x.category;
  insert into product_images(product_id,object_path,alt_text,sort_order)
  select p.id,'demo/'||photo||'.webp',alt,rank from (values
@@ -33,9 +33,9 @@ begin
   ('violet','bouquet-lavender-lilies','Purple lilies in lilac wrapping',0),
   ('garden','bouquet-mixed-garden','Blue, yellow, pink and red chenille flowers',0),
   ('garden','bouquet-mixed-garden-wide','Mixed bouquet in woven mesh tied with a white bow',1),
-  ('sky','sky','Artificial sunflower and rose in sky blue paper',0),
-  ('daisy','daisy','Single pink gerbera on a pale background',0),
-  ('sunshine','sunshine','Yellow sunflowers wrapped in brown paper',0)
+  ('sky','sky','Pipe-cleaner sunflower and rose in sky blue paper',0),
+  ('daisy','daisy','Pink pipe-cleaner daisy with a yellow center',0),
+  ('sunshine','sunshine','Golden pipe-cleaner sunflowers in kraft paper',0)
  ) as x(s,photo,alt,rank) join products p on p.slug='demo-'||s;
  insert into product_variants(product_id,sku,label,color,price_centavos,stock_on_hand,is_active)
  select p.id,'DEMO-'||code,label,color,price*100,stock,true from (values
@@ -75,5 +75,77 @@ begin
    'options',(select jsonb_agg(o.id) from customization_options o join products p on o.product_id=p.id
      where p.slug='demo-garden' and option_key in ('mesh','ivory')))));
  sale:=place_order(payload,order_quote(payload),gen_random_uuid());
+end $$;
+
+-- Upgrade the original six-item demo in place. Keep order IDs, edits, rates
+-- and inventory when the demo restarts.
+do $$
+declare
+ staff uuid:=current_setting('demo.staff')::uuid;
+ today date:=(now() at time zone 'Asia/Manila')::date;
+ stem record; pid uuid; vid uuid; oid uuid;
+begin
+ if exists(select from store_settings where key='demo_stems_v2') then return; end if;
+ update products set description=case slug
+   when 'demo-sky' then 'A pipe-cleaner sunflower and ivory rose in a powder blue wrap. AI-generated sample image.'
+   when 'demo-daisy' then 'A single pink pipe-cleaner daisy with a golden center. AI-generated sample image.'
+   when 'demo-sunshine' then 'Choose a finish for three golden pipe-cleaner sunflowers. AI-generated sample image.'
+ end where slug in ('demo-sky','demo-daisy','demo-sunshine') and description like '%on Unsplash.';
+ update product_images set alt_text=case object_path
+   when 'demo/sky.webp' then 'Pipe-cleaner sunflower and rose in sky blue paper'
+   when 'demo/daisy.webp' then 'Pink pipe-cleaner daisy with a yellow center'
+   when 'demo/sunshine.webp' then 'Golden pipe-cleaner sunflowers in kraft paper'
+ end where object_path in ('demo/sky.webp','demo/daisy.webp','demo/sunshine.webp');
+ for stem in select * from (values
+   ('rose','Velvet Rose','Red',150,12),
+   ('tulip','Peach Tulip','Peach',120,16),
+   ('sunflower','Sunbeam Sunflower','Yellow',160,20),
+   ('lily','Stargazer Lily','Pink',175,24),
+   ('poppy','Coral Poppy','Coral',135,28),
+   ('lavender','French Lavender','Purple',90,12),
+   ('forget','Forget-Me-Not','Blue',110,16),
+   ('orchid','Violet Orchid','Purple',190,20),
+   ('peony','Candy Peony','Pink',180,24),
+   ('dahlia','Plum Dahlia','Burgundy',175,28),
+   ('cosmos','Ivory Cosmos','White',105,12),
+   ('hydrangea','Misty Hydrangea','Blue',195,16),
+   ('carnation','Apricot Carnation','Peach',130,20),
+   ('daffodil','Lemon Daffodil','Yellow',130,24),
+   ('anemone','Lilac Anemone','Lavender',145,28),
+   ('calla','Pearl Calla Lily','White',150,12),
+   ('iris','Indigo Iris','Blue',165,16),
+   ('cherry','Cherry Blossom','Pink',115,20),
+   ('marigold','Amber Marigold','Orange',125,24)
+ ) as s(slug,name,color,price,stock) loop
+   insert into products(category_id,slug,name,description,fulfillment_mode,lead_time_days,occasion_tags,status,published_at)
+   select id,'demo-'||stem.slug,stem.name,'One '||lower(stem.color)||' pipe-cleaner stem. Order it on its own or mix it into a custom bouquet. AI-generated sample image.',
+      'ready_made',0,array['Birthday','Thank you'],'active',now() from categories where slug='demo-stems'
+   returning id into pid;
+   insert into product_images(product_id,object_path,alt_text)
+     values(pid,'demo/'||stem.slug||'.webp',stem.name||' · single '||lower(stem.color)||' pipe-cleaner flower');
+   insert into product_variants(product_id,sku,label,color,price_centavos,stock_on_hand,is_active)
+     values(pid,'DEMO-STEM-'||upper(stem.slug),'Single stem',stem.color,stem.price*100,stem.stock,true) returning id into vid;
+   insert into inventory_movements(variant_id,delta_on_hand,delta_reserved,reason,idempotency_key,actor_id)
+     values(vid,stem.stock,0,'Sample opening stock',gen_random_uuid(),staff);
+   insert into standard_costs(variant_id,material_cost_centavos,effective_from,created_by,note)
+     values(vid,stem.price*30,today,staff,'Sample stem cost');
+ end loop;
+ insert into products(category_id,slug,name,description,fulfillment_mode,lead_time_days,status,published_at)
+   select id,'bouquet-finishing','Custom arrangement','Assembly and finishing for a bouquet of single stems.',
+   'made_to_order',1,'active',now() from categories where slug='demo-custom' returning id into pid;
+ insert into product_variants(product_id,sku,label,price_centavos,is_active)
+   values(pid,'DEMO-FINISH','Hand tied',0,true) returning id into vid;
+ insert into standard_costs(variant_id,material_cost_centavos,effective_from,created_by,note)
+   values(vid,0,today,staff,'Sample assembly included');
+ for stem in select * from (values
+   ('wrap','kraft','Kraft paper',0),('wrap','blush','Blush paper',20),('wrap','mesh','Woven mesh',40),
+   ('ribbon','ivory','Ivory satin',0),('ribbon','sage','Sage satin',10),('ribbon','rose','Rose velvet',25)
+ ) as f(grp,key,label,price) loop
+   insert into customization_options(product_id,group_key,option_key,label,price_delta_centavos,active)
+     values(pid,stem.grp,stem.key,stem.label,stem.price*100,true) returning id into oid;
+   insert into standard_costs(option_id,wrap_cost_centavos,effective_from,created_by,note)
+     values(oid,500+stem.price*50,today,staff,'Sample finish cost');
+ end loop;
+ insert into store_settings(key,value) values ('demo_stems_v2','true');
 end $$;
 commit;

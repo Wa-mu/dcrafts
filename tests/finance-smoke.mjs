@@ -23,7 +23,7 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
     throw new Error("Local demo login failed: " + (await content()));
   }
   await go("/shop");
-  assert.equal(await js('document.querySelectorAll(".tile").length'), 6);
+  assert.equal(await js('document.querySelectorAll(".tile").length'), 25);
   await go("/shop/demo-garden");
   assert.equal(
     await js('document.querySelectorAll(".product-gallery img").length'),
@@ -38,6 +38,73 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   await go("/cart");
   assert.match(await content(), /Mixed Garden/);
   await login("buyer", "/shop");
+  await js('localStorage.removeItem("dcrafts-cart-v1")');
+  await go("/custom-bouquet");
+  for (
+    let i = 0;
+    i < 40 && !(await js('!!document.querySelector(".stem-card")'));
+    i++
+  )
+    await sleep(150);
+  assert.equal(
+    await js('document.querySelectorAll(".stem-card").length'),
+    20,
+    (await content()).slice(0, 220),
+  );
+  assert.equal(
+    await js(
+      'Promise.all([...document.images].map(i=>{i.loading="eager";return i.decode()})).then(()=>new Set([...document.images].map(i=>i.src)).size)',
+    ),
+    20,
+  );
+  for (const width of [320, 390, 768, 1280]) {
+    await size(width);
+    assert.ok(
+      await js("document.documentElement.scrollWidth<=innerWidth"),
+      "Builder overflow at " + width,
+    );
+  }
+  for (const label of [
+    "Add Blush Daisy",
+    "Add one Blush Daisy",
+    "Add Velvet Rose",
+  ]) {
+    await js(`document.querySelector('button[aria-label="${label}"]').click()`);
+    await sleep(120);
+  }
+  await js(
+    'document.querySelectorAll(".finish-option select").forEach(s=>{s.selectedIndex=s.options.length-1;s.dispatchEvent(new Event("change",{bubbles:true}))})',
+  );
+  await sleep(250);
+  assert.match(await content(), /455\.00/);
+  await js(
+    'document.querySelector("#arrangement textarea").value="Congratulations"; document.querySelector("#arrangement").requestSubmit()',
+  );
+  await sleep(800);
+  assert.match(await content(), /Custom bouquet · 3 stems/);
+  assert.match(await content(), /Congratulations/);
+  await go("/custom-bouquet?edit=0");
+  for (
+    let i = 0;
+    i < 40 && !(await js('!!document.querySelector(".stem-card")'));
+    i++
+  )
+    await sleep(150);
+  await js(
+    "document.querySelector('button[aria-label=\"Remove one Blush Daisy\"]').click()",
+  );
+  await sleep(200);
+  await js('document.querySelector("#arrangement").requestSubmit()');
+  await sleep(800);
+  assert.match(await content(), /335\.00/);
+  await go("/checkout");
+  await js(
+    '(()=>{const f=document.querySelector(".order-form"); f.elements.name.value="Demo";f.elements.phone.value="00000000000";f.elements.date.value=f.elements.date.min;f.requestSubmit()})()',
+  );
+  await sleep(1200);
+  assert.match(await content(), /Bouquet 1 · Velvet Rose/);
+  assert.match(await content(), /Reviewed total\s*₱335\.00/);
+  console.log("Single stems, mix, edit and server checkout quote PASSED.");
   assert.equal(
     await js('fetch("/admin/reports/export").then(r=>r.status)'),
     404,

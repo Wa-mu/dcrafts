@@ -13,9 +13,9 @@ npx.cmd --yes supabase@3.8.0 migration up --local
 npm.cmd run demo -- --production
 ```
 
-Open the [flower shop](http://127.0.0.1:3000/shop) or [choose a demo account](http://127.0.0.1:3000/login). For development with live reload, use `npm.cmd run demo`. The demo connects to local Docker Supabase for that process, leaving `.env.local` unchanged. Restarting preserves edits and orders. Keep demo mode on loopback and use fictional details only.
+Open the [flower shop](http://127.0.0.1:3000/shop), [build a bouquet from 20 stems](http://127.0.0.1:3000/custom-bouquet) or [choose a demo account](http://127.0.0.1:3000/login). For development with live reload, use `npm.cmd run demo`. The demo connects to local Docker Supabase for that process, leaving `.env.local` unchanged. Restarting preserves edits and orders. Keep demo mode on loopback and use fictional details only.
 
-The [finance walkthrough](docs/FINANCE_DEMO.md) lists sample totals, photo credits and checks. Normal development uses the configured Supabase project and Google sign-in. See [local authentication](docs/LOCAL_AUTH.md) for setup.
+The [finance walkthrough](docs/FINANCE_DEMO.md) lists sample totals, sample image details and checks. Normal development uses the configured Supabase project and Google sign-in. See [local authentication](docs/LOCAL_AUTH.md) for setup.
 
 ## Local development
 
@@ -41,6 +41,7 @@ Database, concurrency, and browser verification commands (local Docker Supabase 
 Get-Content -Raw supabase/tests/access.sql | docker exec -i supabase_db_dcrafts psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 Get-Content -Raw supabase/tests/commerce.sql | docker exec -i supabase_db_dcrafts psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 Get-Content -Raw supabase/tests/finance.sql | docker exec -i supabase_db_dcrafts psql -v ON_ERROR_STOP=1 -U postgres -d postgres
+Get-Content -Raw supabase/tests/bouquet.sql | docker exec -i supabase_db_dcrafts psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 # Populate SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_JWT_SECRET from `npx supabase status -o env`
 node supabase/tests/concurrency.mjs
 # Run against a built server (`npx next start -p 3006`)

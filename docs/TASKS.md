@@ -1,6 +1,6 @@
 # Task tracker
 
-Application code for phases 01–12 has been exercised locally. Migrations 00100–00800 are applied locally. The last hosted verification covered 00100–00500 only. See the handoff for current checks. Status legend: [ ] pending, [x] verified complete.
+Application code for phases 01–12 has been exercised locally. Migrations 00100–00900 are applied locally. The last hosted verification covered 00100–00500 only. See the handoff for current checks. Status legend: [ ] pending, [x] verified complete.
 
 - [x] P01 — [Project initialization](../prompts/PHASE_01_SETUP.md) (Codex)
 - [x] P02 — [Design system and layout shells](../prompts/PHASE_02_DESIGN.md) (Antigravity)
@@ -27,7 +27,8 @@ See [the project scope](PROJECT.md) for owner inputs and blockers.
 - [ ] Observe a shopper finding a bouquet within budget and the owner recording a sale. Record wrong turns and assistance. Check real phone keyboards, 200% browser zoom and the live Google checkout return.
 - [x] [Finance implementation plan](FINANCE_IMPLEMENTATION_PLAN.md) drafted. The four increments are implemented and checked locally.
 - [x] Verified staff finance, CSV, cash close and corrections, transfer matching, expenses, and fulfilled cost snapshots with SQL, unit and browser tests. See [local finance walkthrough](FINANCE_DEMO.md).
-- [x] Seeded six local sample flowers, nine variants, four studio photos, three reference photos, staff and shopper identities and a three-channel sample day. Hosted data unchanged.
+- [x] Expanded the sample catalog to 20 individual pipe-cleaner stems and five arrangements. Preserved the four owner images and existing orders. Replaced three stock references with generated demo images. Hosted data unchanged.
+- [x] Rebuilt [Build a bouquet](../src/app/custom-bouquet/page.tsx) for mixed stems, per-stem quantities, one wrap and ribbon, a gift message and cart edits. Verified checkout pricing in Chrome and reservations, grouping, overbooking prevention and cancellation in [SQL](../supabase/tests/bouquet.sql).
 - [x] Prepared the app, lockfile, Supabase migrations, tests, demo assets and verification workflow for [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts). Kept local credentials, original photos and build output out of Git.
 - [x] Pushed the application to the owner's public main branch. Verified a clean application build without local credentials. [GitHub Actions passed both the application and database jobs](https://github.com/Wa-mu/dcrafts/actions/runs/52720352048) for `398e4c1` after pinning the Supabase CLI.
 - [ ] Owner to confirm cost and return assumptions, closing practices and real merchant references. Reconcile a business day before any hosted rollout.

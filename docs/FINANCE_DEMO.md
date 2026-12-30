@@ -15,13 +15,15 @@ Use the Manila date of the first seed. Open [demo sign-in](http://127.0.0.1:3000
 
 Outside the local demo, contribution is off by default. Confirm costs, labor, returns, damaged stock and closure practices with the owner before setting `DCRAFTS_CONTRIBUTION=true`. Reconcile a representative day against the drawer and the merchant statement before rollout.
 
+## Build a mixed bouquet
+
+Open [Build a bouquet](http://127.0.0.1:3000/custom-bouquet) and choose from 20 pipe-cleaner stems. Add two Blush Daisies and one Velvet Rose. Pick Woven mesh and Rose velvet. The sample total is ₱455. Add it to the cart and use **Edit bouquet** to remove one daisy. Checkout should confirm ₱335. Increasing the cart quantity makes additional copies of that whole bouquet.
+
+The builder uses in-stock variants from ready-made products in the `single-stems` or `demo-stems` category without extra option groups. The studio can manage the made-to-order product with slug `bouquet-finishing`, its single assembly variant, lead time and finish options through the catalog editor. This product is hidden from standalone purchase. The server checks stock across bouquets and loose stems and records the bouquet number with each order item.
+
 ## Photos
 
-The first three listings use four optimized studio photos already in `public/images`. The following demo references are stored locally as WebP files under `scripts/demo` and used under the [Unsplash License](https://unsplash.com/license).
-
-- [Blush Daisy by Maria Lupan](https://unsplash.com/photos/a-single-pink-gerbera-daisy-on-a-light-background-HI9Gw0On60Q)
-- [Golden Sunflowers by Nur demirbaş](https://unsplash.com/photos/a-bouquet-of-sunflowers-is-wrapped-in-brown-paper-mNkUrG7eGCE)
-- [Sky Blue Posy by MERAKI BOUQUET](https://unsplash.com/photos/bouquet-of-artificial-flowers-with-ribbon-7Uzw5oveGb4)
+The 25 shop listings include five arrangements and 20 single stems. Four owner-supplied studio photos remain in `public/images`. The 20 single stems and two additional arrangements use [generated sample images and prompts](../scripts/demo/flowers/README.md). Replace sample listings with owner-approved products before publishing a live catalog.
 
 ## Browser verification
 

@@ -1,6 +1,6 @@
 // Only the Docker project for this checkout. Never use .env.local for seeding.
 import { execFileSync, execSync, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 
@@ -44,11 +44,13 @@ for (const name of [
   "bouquet-lavender-lilies",
   "bouquet-mixed-garden",
   "bouquet-mixed-garden-wide",
-  "sunshine",
-  "sky",
-  "daisy",
+  ...readdirSync("scripts/demo/flowers")
+    .filter((file) => file.endsWith(".webp"))
+    .map((file) => file.slice(0, -5)),
 ]) {
-  const dir = name.startsWith("bouquet-") ? "public/images" : "scripts/demo";
+  const dir = name.startsWith("bouquet-")
+    ? "public/images"
+    : "scripts/demo/flowers";
   const { error } = await admin.storage
     .from("product-photos")
     .upload(

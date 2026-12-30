@@ -1,5 +1,6 @@
 export type Line = {
   variant?: string;
+  stems?: { variant: string; quantity: number }[];
   quantity: number;
   options?: string[];
   message?: string;
@@ -48,6 +49,18 @@ export function parseBasket(raw: string | null): BasketEntry[] {
                   (id: unknown) => typeof id === "string",
                 ))) &&
             typeof x.line?.variant === "string" &&
+            (x.line.stems === undefined ||
+              (Array.isArray(x.line.stems) &&
+                x.line.stems.length > 0 &&
+                x.line.stems.length <= 99 &&
+                x.line.stems.every(
+                  (s: { variant?: unknown; quantity?: unknown }) =>
+                    typeof s?.variant === "string" &&
+                    typeof s.quantity === "number" &&
+                    Number.isInteger(s.quantity) &&
+                    s.quantity > 0 &&
+                    s.quantity <= 99,
+                ))) &&
             Number.isInteger(x.line.quantity) &&
             x.line.quantity > 0,
         )

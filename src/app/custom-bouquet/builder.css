@@ -1,0 +1,169 @@
+.bouquet-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 32%);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: start;
+}
+.stem-grid {
+  display: grid;
+  gap: 1.6rem 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
+  margin-top: 1rem;
+}
+.stem-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.35rem;
+}
+.stem-card img,
+.stem-card > svg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1/1.08;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border-radius: var(--radius);
+  margin-bottom: 0.35rem;
+}
+.stem-card[data-picked="true"] img {
+  outline: 3px solid var(--rose);
+  outline-offset: 2px;
+}
+.stem-card h3 {
+  font-size: 1.17rem;
+}
+.stem-card small {
+  margin-bottom: 0.35rem;
+}
+.stem-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  border-radius: 12px;
+  background: var(--blush);
+  color: var(--rose-hover);
+}
+.stem-counter button:not(.button),
+.stem-row button {
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 10px;
+  color: var(--rose-hover);
+}
+.stem-counter button:disabled {
+  cursor: default;
+}
+.stem-counter button:enabled:hover,
+.stem-row button:hover {
+  background: var(--rose);
+  color: white;
+}
+.stem-counter .button {
+  width: 100%;
+}
+.bouquet-summary {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100svh - 2rem);
+  overflow: auto;
+}
+.bouquet-summary .row h2 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+.bouquet-summary .row span {
+  color: var(--rose-hover);
+  font-weight: 600;
+}
+.stem-list {
+  max-height: 12rem;
+  overflow: auto;
+}
+.stem-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+.stem-row span {
+  flex: 1;
+}
+.stem-row img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.empty-stems {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  padding: 1.25rem 0.25rem;
+  background: var(--paper);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.empty-stems svg {
+  color: var(--rose);
+}
+.finish-option::first-letter {
+  text-transform: uppercase;
+}
+.bouquet-layout .stem-jump,
+.stem-back {
+  display: none;
+}
+@media (max-width: 850px) {
+  .bouquet-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 4rem;
+  }
+  .bouquet-summary {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .stem-list {
+    max-height: none;
+  }
+  .bouquet-layout .stem-jump {
+    position: fixed;
+    bottom: calc(var(--bottom) + 0.65rem);
+    inset-inline: 4.5%;
+    display: flex;
+    z-index: 4;
+    box-shadow: 0 3px 15px #382c2b33;
+    min-height: 48px;
+  }
+  .stem-back {
+    display: block;
+    text-align: center;
+    line-height: 44px;
+  }
+  .bouquet-layout:has(.bouquet-summary:target) .stem-jump {
+    display: none;
+  }
+  .bouquet-layout .filters label {
+    flex-basis: 8rem;
+  }
+  #arrangement {
+    scroll-margin-block: 1rem 4rem;
+  }
+  .bouquet-layout:has(.bouquet-summary:focus-within) .stem-jump {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .stem-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 0.85rem;
+  }
+}

@@ -303,7 +303,14 @@ export function Basket({
             <>
               <fieldset disabled={busy}>
                 {items.map((item, index) => (
-                  <div className="basket-line" key={item.line.variant || index}>
+                  <div
+                    className="basket-line"
+                    key={
+                      item.line.stems
+                        ? "bouquet-" + index
+                        : item.line.variant || index
+                    }
+                  >
                     <div className="row">
                       <strong>{item.label}</strong>
                       <strong>
@@ -320,6 +327,11 @@ export function Basket({
                       <small>Gift message · {item.line.message}</small>
                     )}
                     <div className="row">
+                      {item.line.stems && mode === "cart" && (
+                        <Link href={"/custom-bouquet?edit=" + index}>
+                          Edit bouquet
+                        </Link>
+                      )}
                       <Quantity
                         name={item.label}
                         value={item.line.quantity}

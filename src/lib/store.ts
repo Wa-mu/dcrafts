@@ -11,9 +11,10 @@ export async function requireAdmin(){
 }
 export async function catalog(slug?:string){
  const db=await database();
- let query=db.from("products").select("id,name,slug,description,fulfillment_mode,lead_time_days,occasion_tags,featured,categories!inner(name,is_active),product_variants(id,label,sku,color,price_centavos,stock_on_hand,reserved_qty,is_active),product_images(object_path,alt_text,sort_order),customization_options(id,group_key,label,price_delta_centavos,active)")
+ let query=db.from("products").select("id,name,slug,description,fulfillment_mode,lead_time_days,occasion_tags,featured,categories!inner(name,slug,is_active),product_variants(id,label,sku,color,price_centavos,stock_on_hand,reserved_qty,is_active),product_images(object_path,alt_text,sort_order),customization_options(id,group_key,label,price_delta_centavos,active)")
  .eq("status","active").eq("categories.is_active",true).eq("product_variants.is_active",true).eq("customization_options.active",true).order("featured",{ascending:false}).order("name");
  if(slug)query=query.eq("slug",slug);
+ else query=query.neq("slug","bouquet-finishing");
  const {data,error}=await query;if(error)throw new Error("Unable to load the catalog.");
  return data.map(p=>({...p,product_images:p.product_images.sort((a,b)=>a.sort_order-b.sort_order).map(img=>({...img,url:db.storage.from("product-photos").getPublicUrl(img.object_path).data.publicUrl}))}));
 }
