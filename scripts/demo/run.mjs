@@ -5,7 +5,7 @@ import { parseEnv } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 
 const env = parseEnv(
-  execSync("npx --yes supabase status -o env", { encoding: "utf8" }),
+  execSync("npx --yes supabase@3.8.0 status -o env", { encoding: "utf8" }),
 );
 if (
   env.API_URL !== "http://127.0.0.1:54321" ||

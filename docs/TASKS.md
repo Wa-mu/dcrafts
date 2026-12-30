@@ -29,4 +29,5 @@ See [the project scope](PROJECT.md) for owner inputs and blockers.
 - [x] Verified staff finance, CSV, cash close and corrections, transfer matching, expenses, and fulfilled cost snapshots with SQL, unit and browser tests. See [local finance walkthrough](FINANCE_DEMO.md).
 - [x] Seeded six local sample flowers, nine variants, four studio photos, three reference photos, staff and shopper identities and a three-channel sample day. Hosted data unchanged.
 - [x] Prepared the app, lockfile, Supabase migrations, tests, demo assets and verification workflow for [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts). Kept local credentials, original photos and build output out of Git.
+- [x] Pushed the application to the owner's public main branch. Verified remote commit `c1dc145` and a clean application build without local credentials. Pinned the Supabase CLI after the first CI run hit a release lookup rate limit.
 - [ ] Owner to confirm cost and return assumptions, closing practices and real merchant references. Reconcile a business day before any hosted rollout.

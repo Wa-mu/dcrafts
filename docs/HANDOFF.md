@@ -12,6 +12,8 @@ Open [the shop](http://127.0.0.1:3000/shop) and [choose a demo role](http://127.
 
 ## Next work
 
+The first GitHub Actions application job passed. A GitHub release lookup rate limit blocked Supabase setup, so the verification workflow and demo now use the same pinned CLI through npm. Check [the latest Verify run](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml) for both jobs.
+
 1. Reconcile a representative day with the owner and confirm costs, labor, returns, damage and close practices. Contribution is enabled for the demo only by default.
 2. Hosted development previously had migrations through 00500. No hosted migration or deployment was performed. Review the remaining migrations and back up data before any authorized rollout. Verify Google login, cancellation, logout, checkout return and the real owner identity before granting access. Rotate the Google OAuth secret before launch and configure the server-only credential for proof uploads.
 3. Review [remaining owner inputs](PROJECT.md), hosted flow checks and launch approval in [the tracker](TASKS.md).

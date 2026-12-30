@@ -8,8 +8,8 @@ Start Docker Desktop and install Node.js 24 LTS. From the project root in PowerS
 
 ```powershell
 npm.cmd ci
-npx.cmd --yes supabase start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,supavisor,postgres-meta
-npx.cmd --yes supabase migration up --local
+npx.cmd --yes supabase@3.8.0 start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,supavisor,postgres-meta
+npx.cmd --yes supabase@3.8.0 migration up --local
 npm.cmd run demo -- --production
 ```
 
