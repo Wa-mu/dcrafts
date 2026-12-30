@@ -70,3 +70,13 @@ export function stemsInCart(items: BasketEntry[], id: string, edit?: number) {
     0,
   );
 }
+
+export function finishingVariant(product?: Product) {
+  if (
+    product?.slug !== "bouquet-finishing" ||
+    product.fulfillment_mode !== "made_to_order" ||
+    product.product_variants.length !== 1
+  )
+    return undefined;
+  return product.product_variants[0];
+}

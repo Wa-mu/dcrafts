@@ -6,6 +6,7 @@ coverage/
 playwright-report/
 test-results/
 .vercel/
+.netlify/
 .env
 .env.*
 !.env.example

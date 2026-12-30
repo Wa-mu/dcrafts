@@ -1,3 +1,4 @@
+import { finishingVariant, isStem } from "@/lib/selection";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,7 +13,10 @@ export default async function Detail({
   const [p] = await catalog((await params).slug);
   if (!p || p.slug === "bouquet-finishing") notFound();
   const variant = (await searchParams).variant;
-  const db = await database();
+  const [db, [finish]] = await Promise.all([
+    database(),
+    isStem(p) ? catalog("bouquet-finishing") : [],
+  ]);
   const {
     data: { user },
   } = await db.auth.getUser();
@@ -53,6 +57,7 @@ export default async function Detail({
           <p>{p.description}</p>
           <Configure
             product={p}
+            canMix={!!finishingVariant(finish)}
             initialVariant={typeof variant === "string" ? variant : undefined}
             key={p.id + variant}
           />

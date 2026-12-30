@@ -17,6 +17,10 @@ Open the [flower shop](http://127.0.0.1:3000/shop), [build a bouquet from 20 ste
 
 The [finance walkthrough](docs/FINANCE_DEMO.md) lists sample totals, sample image details and checks. Normal development uses the configured Supabase project and Google sign-in. See [local authentication](docs/LOCAL_AUTH.md) for setup.
 
+## Preparing a release
+
+Follow the [deployment checklist](docs/DEPLOYMENT.md) for separate preview and production settings, migration order, trial orders and rollback. Use Node 24 and `npm run build`. With hosted variables exported in the shell, `npm run check:deploy` checks their format without contacting Supabase. Keep demo data local.
+
 ## Local development
 
 With Node.js 24 LTS and npm installed, run these commands from the project root.

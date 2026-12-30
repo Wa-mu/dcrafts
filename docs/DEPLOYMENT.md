@@ -1,5 +1,32 @@
 # GitHub, Supabase and Vercel
 
+## Release candidate
+
+Use Node 24, the repository root, `npm ci` and `npm run build`. The current plan targets Vercel. The existing Netlify configuration remains available if the owner chooses it. Use the npm build command on either host so the configuration checks run. Keep automatic deployments disconnected until approved. Review the exact commit and both [CI jobs](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml) before promotion.
+
+### Environment checks
+
+Set each value in the host's environment for the intended scope. Use a stable HTTPS preview origin and a separate nonproduction Supabase project. Never expose production credentials to untrusted branches or forks.
+
+| Setting | Required value |
+| --- | --- |
+| NEXT_PUBLIC_SITE_URL | App origin only, without a path, query or fragment. This drives Google return URLs and sitemap links. |
+| NEXT_PUBLIC_SUPABASE_URL | HTTPS project API origin for this environment |
+| NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Publishable key or legacy anon key for that project |
+| SUPABASE_SERVICE_ROLE_KEY | Server-only secret or legacy service role key for that project. Required for payment proof storage. |
+| DCRAFTS_LOCAL_DEMO | Unset or false |
+| DCRAFTS_CONTRIBUTION | Leave false until finance assumptions are approved |
+
+Run `npm run check:deploy` with exported variables. It reads the process environment only and checks format without printing credentials. It runs automatically during the npm build with `VERCEL=1` or `NETLIFY=true`. Plain local builds and GitHub tests can run without hosted credentials. Confirm credentials by exercising preview login and a private proof upload. Verify the preview sends the noindex header and restrict preview access at the host. Check the production build separately after changing any public setting.
+
+### Data and recovery
+
+1. Confirm project identity and record the previous deployment, migration versions and a restorable backup of database and storage. Check `npx --yes supabase@3.8.0 migration list --linked` only against the approved project. Stop on unexpected history.
+2. The last development check reached 00500. Review 00600 finance, 00700 finance controls, 00800 reporting and 00900 bouquets in order. A fresh project needs all nine migrations. Inspect `npx --yes supabase@3.8.0 db push --linked --dry-run` before any separately approved migration. Never run the demo seed remotely.
+3. Check that the reservation expiry job exists once. Configure the approved catalog, photos, costs, pickup and delivery rules, payment instructions and policies. For mixing, use active ready-made flowers in category `single-stems` with no option groups, plus an active made-to-order product `bouquet-finishing` with one active variant and the approved wrap and ribbon choices.
+4. On preview, try one loose purchase and one mixed bouquet. Check stock limits, checkout return, the server quote, proof access with two different users, verification, cancellation, reservation release, staff totals and CSV. Use synthetic records only. Test the largest supported photo through the hosting layer. Verify the sitemap origin and confirm demo sign-in is absent.
+5. If the release fails, suspend new orders, restore the previous compatible web deployment and verify login, shop and order access. Preserve new orders and proof files. Reconcile writes before any owner-approved database recovery. Reopen checkout only after stock and payment checks pass.
+
 ## Cost and deployment choices
 
 - The owner selected the public [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) repository. Keep credentials, customer data and original photo files out of version control. Vercel Hobby is personal non-commercial; use approved Pro/commercial plan for live sales. Check current pricing, limits and overages. Configure spend alerts and confirm budget before production. Alternative if zero monthly hosting is essential: evaluate Cloudflare Workers/Pages + Supabase commercial eligibility and Next.js OpenNext compatibility, test OAuth and server handlers; owner approval required before changing stack.
@@ -8,7 +35,7 @@
 
 ## Environments
 
-Use dev and production Supabase projects (staging where possible). Keep test data isolated. In development copy .env.example to .env.local and fill URL/publishable key from correct Supabase project; service role only if vetted operation needs it. Google client secret goes in Supabase provider configuration. Never commit secrets. Vercel preview must use nonproduction credentials and exact allowlisted OAuth URLs. Use production HTTPS domain as NEXT_PUBLIC_SITE_URL.
+Use dev and production Supabase projects (staging where possible). Keep test data isolated. In development copy .env.example to .env.local and fill URL/publishable key from correct Supabase project; configure a separate server-only key for payment proof uploads. Google client secret goes in Supabase provider configuration. Never commit secrets. Vercel preview must use nonproduction credentials and exact allowlisted OAuth URLs. Use production HTTPS domain as NEXT_PUBLIC_SITE_URL.
 
 ## Google setup checklist
 

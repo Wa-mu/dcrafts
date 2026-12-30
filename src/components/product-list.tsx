@@ -46,7 +46,7 @@ export function ProductList({
               </p>
             )}
             {isStem(p) && available && (
-              <small>1, 5 or 10 stems · Mix your own</small>
+              <small>1, 5, 10 or a custom count</small>
             )}
             <small>
               {available

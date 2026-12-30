@@ -1,4 +1,4 @@
-import { isStem } from "@/lib/selection";
+import { isStem, finishingVariant } from "@/lib/selection";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
 import { InstagramLink } from "@/components/ui";
@@ -24,7 +24,7 @@ export default async function Builder({
       image: p.product_images[0]?.url,
     })),
   );
-  const service = finish?.product_variants[0];
+  const service = finishingVariant(finish);
   const edit =
     typeof params.edit === "string" && /^\d+$/.test(params.edit)
       ? Number(params.edit)
@@ -37,9 +37,7 @@ export default async function Builder({
   return (
     <>
       <h1>Build a bouquet</h1>
-      {stems.length &&
-      service &&
-      finish.fulfillment_mode === "made_to_order" ? (
+      {stems.length > 0 && service ? (
         <BouquetBuilder
           count={count}
           key={initial + "-" + count + "-" + edit}
@@ -57,7 +55,7 @@ export default async function Builder({
         />
       ) : (
         <p>
-          Single stems are currently unavailable.{" "}
+          Custom bouquets are currently unavailable.{" "}
           <Link href="/shop">Browse the shop</Link> or message us on{" "}
           <InstagramLink />.
         </p>

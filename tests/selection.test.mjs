@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   displaySelection,
+  finishingVariant,
   optionCost,
   stemsInCart,
 } from "../src/lib/selection.ts";
@@ -71,4 +72,29 @@ test("stem availability includes loose stems and repeated bouquets except the on
   ];
   assert.equal(stemsInCart(items, "rose"), 11);
   assert.equal(stemsInCart(items, "rose", 1), 5);
+});
+
+test("only a single configured assembly variant enables mixed bouquets", () => {
+  const finish = {
+    slug: "bouquet-finishing",
+    fulfillment_mode: "made_to_order",
+    product_variants: [{ id: "assembly" }],
+  };
+  assert.equal(finishingVariant(finish)?.id, "assembly");
+  assert.equal(finishingVariant(), undefined);
+  assert.equal(
+    finishingVariant({ ...finish, fulfillment_mode: "ready_made" }),
+    undefined,
+  );
+  assert.equal(
+    finishingVariant({ ...finish, product_variants: [] }),
+    undefined,
+  );
+  assert.equal(
+    finishingVariant({
+      ...finish,
+      product_variants: [{ id: "a" }, { id: "b" }],
+    }),
+    undefined,
+  );
 });

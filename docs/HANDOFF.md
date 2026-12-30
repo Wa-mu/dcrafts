@@ -2,14 +2,12 @@
 
 The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Shop sizes
+## Release candidate
 
-Open [Blush Daisy](http://127.0.0.1:3000/shop/demo-daisy) in the [local demo](../README.md). All 20 individual flowers have priced presets for 1, 5 and 10 stems, a quantity stepper and a mixed bouquet link. The builder takes the selected flower and count. Choose wrapping, ribbon and gift message there. The five ready-designed arrangements retain their existing choices. See D13 for pricing and stock.
+The [demo shop](http://127.0.0.1:3000/shop) runs locally with sample data. The [release guide](DEPLOYMENT.md) covers host variables, migration review, preview checks and recovery. See D14 for the build guard and finishing configuration.
 
-Production build, lint, TypeScript and seven unit tests passed. Chrome verified responsive sizes, the cart, the five-stem builder handoff, mixed bouquet edits, checkout review, finance and offline behavior. A separate local checkout review confirmed ₱1,200 for ten daisies. No new order was placed. Use [demo login](http://127.0.0.1:3000/login) for buyer and staff checks. See [finance walkthrough](FINANCE_DEMO.md) and [demo image provenance](../scripts/demo/flowers/README.md).
+Lint, TypeScript, 11 tests and production builds passed. A simulated preview with synthetic settings included noindex and kept the server fixture out of static assets. A local URL and missing credentials correctly blocked a simulated hosted build. Chrome covered 12 routes at mobile and desktop widths, shop sizes, mixed checkout review, staff finance and offline behavior without console errors. The production dependency audit reported zero vulnerabilities.
 
-## Next work
+## Before release
 
-1. Reconcile a representative day with the owner and confirm costs, labor, returns, damage and close practices. Contribution is enabled for the demo only by default.
-2. Hosted development previously had migrations through 00500. No hosted migration or deployment was performed. Review the remaining migrations and back up data before any authorized rollout. Verify Google login, cancellation, logout, checkout return and the real owner identity before granting access. Rotate the Google OAuth secret before launch and configure the server-only credential for proof uploads.
-3. Review [remaining owner inputs](PROJECT.md), hosted flow checks and launch approval in [the tracker](TASKS.md).
+No remote database change or deployment was performed. Confirm the hosting plan and stable preview origin, authorize an isolated preview and review migrations 00600–00900 against the last verified development state. Back up first. Rotate the OAuth secret, verify Google login and checkout return, confirm owner identity before granting admin access and test private proof uploads. Obtain approved catalog, costs, payment details, policies and finance assumptions before live sales. See [open tasks](TASKS.md).

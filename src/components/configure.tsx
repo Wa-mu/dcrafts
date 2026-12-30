@@ -12,9 +12,11 @@ import Link from "next/link";
 export function Configure({
   product,
   initialVariant,
+  canMix,
 }: {
   product: Product;
   initialVariant?: string;
+  canMix: boolean;
 }) {
   const { product_variants: variants, customization_options: options } =
     product;
@@ -156,7 +158,7 @@ export function Configure({
               </button>
             ))}
           </div>
-          {remaining > 0 && (
+          {canMix && remaining > 0 && (
             <>
               <Link
                 className="button secondary mt-3 w-full"
