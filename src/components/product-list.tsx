@@ -8,9 +8,11 @@ import { money } from "@/lib/basket";
 export function ProductList({
   products,
   matchVariant = false,
+  showcase = false,
 }: {
   products: Product[];
   matchVariant?: boolean;
+  showcase?: boolean;
 }) {
   return (
     <div className="tiles">
@@ -32,7 +34,7 @@ export function ProductList({
           <Link className="tile" href={href} key={p.id}>
             {photo ? (
               <Image
-                loading={index < 4 ? "eager" : "lazy"}
+                loading={!showcase && index < 4 ? "eager" : "lazy"}
                 unoptimized
                 width={480}
                 height={600}
@@ -44,8 +46,8 @@ export function ProductList({
                 <Flower2 size={54} />
               </div>
             )}
-            <small>{p.categories.name}</small>
-            <h2>{p.name}</h2>
+            {!showcase && <small>{p.categories.name}</small>}
+            {showcase ? <h3>{p.name}</h3> : <h2>{p.name}</h2>}
             {colors.length > 1 && (
               <div className="tile-colors">
                 <span className="sr-only">
@@ -68,18 +70,20 @@ export function ProductList({
                 {isStem(p) && " per stem"}
               </p>
             )}
-            {isStem(p) && available && (
+            {!showcase && isStem(p) && available && (
               <small>1, 5, 10 or a custom count</small>
             )}
-            <small>
-              {available
-                ? p.fulfillment_mode === "made_to_order"
-                  ? "Made to order"
-                  : "In stock"
-                : cheapest
-                  ? "Sold out"
-                  : "Unavailable"}
-            </small>
+            {!showcase && (
+              <small>
+                {available
+                  ? p.fulfillment_mode === "made_to_order"
+                    ? "Made to order"
+                    : "In stock"
+                  : cheapest
+                    ? "Sold out"
+                    : "Unavailable"}
+              </small>
+            )}
           </Link>
         );
       })}

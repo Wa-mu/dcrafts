@@ -2,11 +2,11 @@
 
 The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Main flower and release preparation
+## Landing page
 
-The [local builder](http://127.0.0.1:3000/custom-bouquet) lets shoppers pick a selected stem and shade as the main flower. Review the preview, edit the cart and check the server quote. See D17 and the [deployment sequence](DEPLOYMENT.md). The Windows launcher is `Start Dcrafts.cmd`.
+Open [D’Crafts](http://127.0.0.1:3000/) or use `Start Dcrafts.cmd`. The homepage now includes the studio photo collection, in-stock stems, featured pieces, a main flower picker, gift filters and FAQs. The picker uses the existing builder's stem query parameter. See D18 for catalog behavior.
 
-Applied 01000 locally only. Restarting the local database restored its Windows port. Auth briefly returned an error after restart, so the launcher now retries the user lookup on server errors. Production demo build, lint, type checks, 17 unit tests, Chrome smoke tests and rollback-only order SQL passed. The production dependency audit found no vulnerabilities.
+The production demo built locally. Lint, TypeScript and 17 unit tests passed. Chrome checked landing layout from 320 to 1440 pixels, section links, FAQs, occasion filtering and the handoff of a stem and shade into the builder. Database migrations through 01000 remain local. No schema or deployment changes were needed.
 
 ## Before release
 

@@ -36,6 +36,68 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
     }
     throw new Error("Local demo login failed: " + (await content()));
   }
+  await go("/");
+  for (const width of [320, 375, 390, 768, 1024, 1440]) {
+    await size(width);
+    assert.ok(
+      await js("document.documentElement.scrollWidth<=innerWidth"),
+      "Landing overflow at " + width,
+    );
+    if (width >= 768) {
+      assert.ok(
+        await js(
+          'new Set([...document.querySelectorAll(".page-guide a")].map(a=>a.offsetTop)).size===1',
+        ),
+        "Landing links wrapped at " + width,
+      );
+    }
+    assert.ok(
+      await js(
+        "document.querySelector('.landing').offsetHeight > innerHeight*3",
+      ),
+      "Landing sections missing",
+    );
+  }
+  assert.ok(
+    await js(
+      '[...document.querySelectorAll(".page-guide a")].every(link=>document.querySelector(link.hash))',
+    ),
+  );
+  assert.equal(
+    await js('document.querySelectorAll("#collection .tiles a").length'),
+    4,
+  );
+  await js('document.querySelector("#questions summary").click()');
+  assert.ok(await js('document.querySelector("#questions details").open'));
+  const occasion = await js(
+    'document.querySelector(".gifting a").getAttribute("href")',
+  );
+  await js('document.querySelectorAll(".starter-options button")[1].click()');
+  await sleep(250);
+  assert.ok(
+    await js(
+      'document.querySelectorAll(".starter-options button")[1].getAttribute("aria-pressed")==="true"',
+    ),
+  );
+  const stem = await js(
+    'document.querySelector(".picked-stem strong").innerText',
+  );
+  const link = await js(
+    'document.querySelector("#design a").getAttribute("href")',
+  );
+  await go(link);
+  assert.equal(
+    await js('document.querySelector(".main-flower select").value'),
+    new URL(link, baseUrl).searchParams.get("stem"),
+  );
+  assert.ok(
+    (await js('document.querySelector(".stem-list").innerText')).includes(stem),
+  );
+  await go(occasion);
+  assert.ok(await js('document.querySelectorAll(".tile").length>0'));
+  console.log(
+    "Landing layout, section links, FAQ, occasion filter and stem handoff PASSED.",
+  );
   await go("/shop");
   assert.equal(await js('document.querySelectorAll(".tile").length'), 25);
   await go("/shop/demo-daisy");
