@@ -18,6 +18,7 @@ import {
 import { review, submit } from "@/app/checkout/actions";
 import { saveBasket, useBasket } from "./use-basket";
 import { Button } from "./ui";
+import { BouquetPreview } from "./bouquet-preview";
 import { Quantity } from "./quantity";
 import { CounterPicker, type CounterVariant } from "./counter-picker";
 
@@ -323,6 +324,7 @@ export function Basket({
                         money(item.estimate) + " each",
                       ].join(" · ")}
                     </small>
+                    {item.design && <BouquetPreview design={item.design} />}
                     {item.line.message && (
                       <small>Gift message · {item.line.message}</small>
                     )}

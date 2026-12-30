@@ -14,15 +14,19 @@ export default async function Builder({
     searchParams,
   ]);
   const stems = products.filter(isStem).flatMap((p) =>
-    p.product_variants.map((v) => ({
-      id: v.id,
-      name: p.name + (p.product_variants.length > 1 ? " · " + v.label : ""),
-      color: v.color,
-      price: v.price_centavos,
-      available: v.stock_on_hand - v.reserved_qty,
-      lead: p.lead_time_days,
-      image: p.product_images[0]?.url,
-    })),
+    p.product_variants
+      .toSorted((a, b) => a.sku.localeCompare(b.sku))
+      .map((v) => ({
+        id: v.id,
+        product: p.id,
+        name: p.name,
+        label: v.label,
+        color: v.color,
+        price: v.price_centavos,
+        available: v.stock_on_hand - v.reserved_qty,
+        lead: p.lead_time_days,
+        image: p.product_images[0]?.url,
+      })),
   );
   const service = finishingVariant(finish);
   const edit =

@@ -1,3 +1,4 @@
+import { tint } from "@/lib/bouquet";
 import Image from "next/image";
 import Link from "next/link";
 import { Flower2 } from "lucide-react";
@@ -15,6 +16,13 @@ export function ProductList({
     <div className="tiles">
       {products.map((p, index) => {
         const { cheapest, price, variable, available } = displaySelection(p);
+        const colors = [
+          ...new Set(
+            p.product_variants
+              .map((v) => v.color)
+              .filter((color): color is string => !!color),
+          ),
+        ];
         const href =
           "/shop/" +
           p.slug +
@@ -38,6 +46,21 @@ export function ProductList({
             )}
             <small>{p.categories.name}</small>
             <h2>{p.name}</h2>
+            {colors.length > 1 && (
+              <div className="tile-colors">
+                <span className="sr-only">
+                  Colors include {colors.join(", ")}
+                </span>
+                {colors.slice(0, 8).map((color) => (
+                  <span
+                    key={color}
+                    title={color}
+                    aria-hidden="true"
+                    style={{ background: tint(color) }}
+                  />
+                ))}
+              </div>
+            )}
             {cheapest && (
               <p>
                 {variable && "From "}

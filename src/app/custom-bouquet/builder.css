@@ -114,8 +114,12 @@
 .empty-stems svg {
   color: var(--rose);
 }
-.finish-option::first-letter {
-  text-transform: uppercase;
+.stem-card .shade-picker select {
+  font-size: 0.92rem;
+  padding-inline: 1.95rem 1.55rem;
+}
+.stem-card .shade-picker > span {
+  left: 0.55rem;
 }
 .bouquet-layout .stem-jump,
 .stem-back {
@@ -135,9 +139,10 @@
     max-height: none;
   }
   .bouquet-layout .stem-jump {
-    position: fixed;
+    position: sticky;
+    margin-top: 1.25rem;
     bottom: calc(var(--bottom) + 0.65rem);
-    inset-inline: 4.5%;
+    width: 100%;
     display: flex;
     z-index: 4;
     box-shadow: 0 3px 15px #382c2b33;
@@ -148,17 +153,11 @@
     text-align: center;
     line-height: 44px;
   }
-  .bouquet-layout:has(.bouquet-summary:target) .stem-jump {
-    display: none;
-  }
   .bouquet-layout .filters label {
     flex-basis: 8rem;
   }
   #arrangement {
     scroll-margin-block: 1rem 4rem;
-  }
-  .bouquet-layout:has(.bouquet-summary:focus-within) .stem-jump {
-    display: none;
   }
 }
 @media (max-width: 520px) {

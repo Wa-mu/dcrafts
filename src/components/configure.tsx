@@ -1,4 +1,7 @@
 "use client";
+import { ColorSelect } from "./color-select";
+import { choiceName, designFor } from "@/lib/bouquet";
+import { BouquetPreview } from "./bouquet-preview";
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/store";
@@ -22,7 +25,7 @@ export function Configure({
     product;
   const made = product.fulfillment_mode === "made_to_order";
   const ordered = [...variants].sort(
-    (a, b) => a.price_centavos - b.price_centavos,
+    (a, b) => a.price_centavos - b.price_centavos || a.sku.localeCompare(b.sku),
   );
   const first =
     ordered.find((v) => v.id === initialVariant) ??
@@ -48,6 +51,29 @@ export function Configure({
   const qty = Math.min(requested, remaining || 1);
   const name = product.name + " / " + selected.label;
   const days = product.lead_time_days;
+  const flowerColor = chosen.find((o) => o.group_key === "flower_color")?.label;
+  const design =
+    flowerColor && chosen.length === groups.length
+      ? designFor(
+          Array.from(
+            {
+              length: Math.min(
+                25,
+                Number(selected.label.match(/(\d+) stems?/i)?.[1] || 1),
+              ),
+            },
+            (_, i) => ({
+              name: product.name,
+              color:
+                flowerColor === "Mixed colors"
+                  ? ["Pink", "Yellow", "Red", "Blue", "White"][i % 5]
+                  : flowerColor,
+              quantity: 1,
+            }),
+          ),
+          chosen,
+        )
+      : undefined;
   return (
     <form
       className="stack configure"
@@ -105,7 +131,8 @@ export function Configure({
           line: { variant: selected.id, quantity, options: optionIds, message },
           label: name,
           estimate: price,
-          choices: chosen.map((o) => o.label),
+          choices: chosen.map((o) => choiceName(o.group_key) + " · " + o.label),
+          design,
           lead: days,
         };
         if (existing) basket[basket.indexOf(existing)] = entry;
@@ -118,25 +145,32 @@ export function Configure({
       }}
     >
       {(!stem || ordered.length > 1) && (
-        <label>
-          Flower variant
-          <select
-            value={variant}
-            onChange={(e) => {
-              setVariant(e.target.value);
-              setQty(1);
-            }}
-          >
-            {ordered.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.label} · {money(v.price_centavos)}
-                {!made && v.stock_on_hand <= v.reserved_qty
-                  ? " · Sold out"
-                  : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ColorSelect
+          label={
+            stem
+              ? "Flower color"
+              : made
+                ? "Flower variant"
+                : "Size and flower color"
+          }
+          value={variant}
+          onChange={(id) => {
+            setVariant(id);
+            if (!stem) setQty(1);
+          }}
+          items={ordered.map((v) => ({
+            id: v.id,
+            color: v.color,
+            label:
+              v.label +
+              (v.color && !v.label.toLowerCase().includes(v.color.toLowerCase())
+                ? " · " + v.color
+                : "") +
+              " · " +
+              money(v.price_centavos) +
+              (!made && v.stock_on_hand <= v.reserved_qty ? " · Sold out" : ""),
+          }))}
+        />
       )}
       {stem && (
         <fieldset>
@@ -158,6 +192,12 @@ export function Configure({
               </button>
             ))}
           </div>
+          {ordered.length > 1 && (
+            <small className="mt-2">
+              The photo shows the original shade. Your stems will be{" "}
+              {selected.color || selected.label}.
+            </small>
+          )}
           {canMix && remaining > 0 && (
             <>
               <Link
@@ -179,31 +219,27 @@ export function Configure({
         <fieldset className="fields">
           <legend>Required choices</legend>
           {groups.map((g) => (
-            <label key={g}>
-              {g.replaceAll("_", " ")}
-              <select
-                required
-                value={choices[g] || ""}
-                onChange={(e) =>
-                  setChoices({ ...choices, [g]: e.target.value })
-                }
-              >
-                <option value="">Choose an option</option>
-                {options
-                  .filter((o) => o.group_key === g)
-                  .map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                      {o.price_delta_centavos > 0
-                        ? " (+" + money(o.price_delta_centavos) + ")"
-                        : ""}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <ColorSelect
+              key={g}
+              label={choiceName(g)}
+              value={choices[g] || ""}
+              placeholder="Choose an option"
+              onChange={(id) => setChoices({ ...choices, [g]: id })}
+              items={options
+                .filter((o) => o.group_key === g)
+                .map((o) => ({
+                  id: o.id,
+                  label:
+                    o.label +
+                    (o.price_delta_centavos > 0
+                      ? " (+" + money(o.price_delta_centavos) + ")"
+                      : ""),
+                }))}
+            />
           ))}
         </fieldset>
       )}
+      {design && <BouquetPreview design={design} />}
       <label>
         Gift message <span className="hint">(optional)</span>
         <textarea name="message" rows={2} maxLength={250} />

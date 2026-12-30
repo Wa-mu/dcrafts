@@ -2,11 +2,11 @@
 
 The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Release candidate
+## Color customization
 
-The [demo shop](http://127.0.0.1:3000/shop) runs locally with sample data. The [release guide](DEPLOYMENT.md) covers host variables, migration review, preview checks and recovery. See D14 for the build guard and finishing configuration.
+The [local demo](http://127.0.0.1:3000/shop/demo-daisy) has six shades per single flower. In [Build a bouquet](http://127.0.0.1:3000/custom-bouquet), switch shades and add more stems to mix colors. Eight wrap options and eight ribbons update the sample illustration. It stays with the cart through checkout and shows up to 25 representative flowers. Order records use variant labels and finish options. See [hosted catalog setup](DEPLOYMENT.md) and D15.
 
-Lint, TypeScript, 11 tests and production builds passed. A simulated preview with synthetic settings included noindex and kept the server fixture out of static assets. A local URL and missing credentials correctly blocked a simulated hosted build. Chrome covered 12 routes at mobile and desktop widths, shop sizes, mixed checkout review, staff finance and offline behavior without console errors. The production dependency audit reported zero vulnerabilities.
+Production build, lint, TypeScript, 14 unit tests and the rollback-only SQL order test passed. Chrome verified color selection, builder handoff, a two-color daisy mix, preview persistence through cart edits, checkout pricing, mobile layout, staff finance and offline use without console errors. Only the local demo seed was updated. No migration required for colors.
 
 ## Before release
 

@@ -38,6 +38,18 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   await js('document.querySelectorAll(".stem-sizes button")[1].click()');
   await sleep(150);
   assert.equal(await total(), "₱600.00");
+  const preview = () =>
+    js(
+      'document.querySelector(".bouquet-preview svg")?.getAttribute("aria-label")',
+    );
+  const pick = async (selector, shade) => {
+    await js(
+      `(()=>{const s=document.querySelector(${JSON.stringify(selector)});s.value=[...s.options].find(o=>o.text.startsWith(${JSON.stringify(shade)})).value;s.dispatchEvent(new Event("change",{bubbles:true}))})()`,
+    );
+    await sleep(160);
+  };
+  await pick(".configure select", "Blue");
+  assert.equal(await total(), "₱600.00");
   const mixed = await js(
     'document.querySelector(".configure fieldset a").getAttribute("href")',
   );
@@ -52,12 +64,30 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
     ),
     10,
   );
+  await js('localStorage.removeItem("dcrafts-cart-v1")');
   await go(mixed);
   assert.match(await content(), /5 stems/);
+  assert.match(await preview(), /5 × Blush Daisy \(Blue\)/);
+  await pick(".finish-option select", "Lavender");
+  await pick(".finish-option + .finish-option select", "Pink");
+  assert.match(await preview(), /Lavender paper wrap, Pink satin ribbon/);
+  await pick(".stem-card[data-picked=true] select", "Pink");
+  await js(
+    "document.querySelector('button[aria-label=\"Add Blush Daisy\"]').click()",
+  );
+  await sleep(200);
+  assert.match(await preview(), /Blush Daisy \(Pink\)/);
+  assert.match(await preview(), /Blush Daisy \(Blue\)/);
   assert.match(
     await js('document.querySelector(".stem-list").innerText'),
     /Blush Daisy/,
   );
+  const sample = await preview();
+  await js('document.querySelector("#arrangement").requestSubmit()');
+  await sleep(900);
+  assert.equal(await preview(), sample);
+  await go("/custom-bouquet?edit=0");
+  assert.equal(await preview(), sample);
   await js('localStorage.removeItem("dcrafts-cart-v1")');
   await go("/shop/demo-garden");
   assert.equal(
@@ -72,6 +102,7 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   await sleep(200);
   await go("/cart");
   assert.match(await content(), /Mixed Garden/);
+  assert.match(await preview(), /Mixed Garden/);
   await login("buyer", "/shop");
   await js('localStorage.removeItem("dcrafts-cart-v1")');
   await go("/custom-bouquet");
@@ -118,6 +149,7 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   await sleep(800);
   assert.match(await content(), /Custom bouquet · 3 stems/);
   assert.match(await content(), /Congratulations/);
+  assert.match(await preview(), /Woven mesh wrap, Rose velvet ribbon/);
   await go("/custom-bouquet?edit=0");
   for (
     let i = 0;

@@ -1,4 +1,7 @@
 "use client";
+import { choiceName, designFor } from "@/lib/bouquet";
+import { BouquetPreview } from "@/components/bouquet-preview";
+import { ColorSelect } from "@/components/color-select";
 import { useState } from "react";
 import { stemsInCart } from "@/lib/selection";
 import Link from "next/link";
@@ -10,6 +13,8 @@ import { useBasket, saveBasket } from "@/components/use-basket";
 import { Button } from "@/components/ui";
 
 type Stem = {
+  product: string;
+  label: string;
   id: string;
   name: string;
   price: number;
@@ -85,24 +90,52 @@ function Picker({
       }),
     ),
   );
+  const [variants, setVariants] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      stems.filter((s) => picks[s.id]).map((s) => [s.product, s.id]),
+    ),
+  );
   const [query, setQuery] = useState("");
   const [color, setColor] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const selected = stems.filter((s) => picks[s.id] > 0);
   const choices = finish.options.filter((o) => o.id === options[o.group_key]);
+  const design = designFor(
+    selected.map((s) => ({
+      name: s.name,
+      color: s.color || s.label,
+      quantity: picks[s.id],
+    })),
+    choices,
+  );
   const count = selected.reduce((sum, s) => sum + picks[s.id], 0);
   const total =
     selected.reduce((sum, s) => sum + s.price * picks[s.id], 0) +
     choices.reduce((sum, o) => sum + o.price_delta_centavos, finish.price);
   const lead = Math.max(finish.lead, ...selected.map((s) => s.lead));
-  const visible = stems.filter(
-    (s) =>
-      (!color || color === s.color) &&
-      (s.name + " " + (s.color || ""))
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const families = new Map<string, Stem[]>();
+  for (const stem of stems) {
+    const family = families.get(stem.product) ?? [];
+    family.push(stem);
+    families.set(stem.product, family);
+  }
+  const visible = [...families.values()].flatMap((family) => {
+    const matches = family.filter(
+      (s) =>
+        (!color || color === s.color) &&
+        (s.name + " " + (s.color || s.label))
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    );
+    if (!matches.length) return [];
+    return [
+      matches.find((s) => s.id === variants[family[0].product]) ??
+        matches.find((s) => picks[s.id]) ??
+        matches.find((s) => limit(s) > 0) ??
+        matches[0],
+    ];
+  });
   function limit(stem: Stem) {
     const used = stemsInCart(items, stem.id, edit);
     return Math.max(
@@ -122,9 +155,13 @@ function Picker({
     <div className="bouquet-layout">
       <section aria-label="Choose individual stems" id="stems">
         <p>
-          Mix and match individual pipe-cleaner flowers. Choose a wrap and
-          ribbon for the whole bouquet.
+          Choose a color, then add a stem. Switch colors to mix shades of the
+          same flower.
         </p>
+        <small>
+          Photos show the original shades. Review your colors in the bouquet
+          illustration.
+        </small>
         <div className="filters">
           <label>
             Find a flower
@@ -136,7 +173,7 @@ function Picker({
             />
           </label>
           <label>
-            Color
+            Filter by color
             <select value={color} onChange={(e) => setColor(e.target.value)}>
               <option value="">All colors</option>
               {[...new Set(stems.map((s) => s.color))]
@@ -167,8 +204,13 @@ function Picker({
           {visible.map((stem) => {
             const n = picks[stem.id] || 0,
               max = limit(stem);
+            const family = families.get(stem.product)!;
             return (
-              <article key={stem.id} className="stem-card" data-picked={n > 0}>
+              <article
+                key={stem.product}
+                className="stem-card"
+                data-picked={family.some((s) => picks[s.id])}
+              >
                 {stem.image ? (
                   <Image
                     unoptimized
@@ -181,6 +223,30 @@ function Picker({
                   <Flower2 aria-hidden />
                 )}
                 <h3>{stem.name}</h3>
+                <ColorSelect
+                  compact
+                  label={stem.name + " flower color"}
+                  value={stem.id}
+                  items={family.map((s) => ({
+                    id: s.id,
+                    label:
+                      (s.color || s.label) +
+                      (picks[s.id] ? " × " + picks[s.id] : "") +
+                      (!s.available ? " · Sold out" : ""),
+                    color: s.color,
+                  }))}
+                  onChange={(id) => {
+                    setVariants({ ...variants, [stem.product]: id });
+                    const next = family.find((s) => s.id === id);
+                    if (color && next?.color !== color) setColor("");
+                    if (
+                      !stem.name
+                        .toLowerCase()
+                        .includes(query.trim().toLowerCase())
+                    )
+                      setQuery("");
+                  }}
+                />
                 <small>{money(stem.price)} / stem</small>
                 <div className="stem-counter">
                   {n > 0 ? (
@@ -227,6 +293,10 @@ function Picker({
             );
           })}
         </div>
+        <a href="#arrangement" className="button stem-jump">
+          {count} {count === 1 ? "stem" : "stems"} ·{" "}
+          {money(count ? total * copies : 0)} · Review bouquet
+        </a>
       </section>
       <form
         method="post"
@@ -246,11 +316,15 @@ function Picker({
           const entry: BasketEntry = {
             label:
               "Custom bouquet · " + count + (count === 1 ? " stem" : " stems"),
+            design,
             estimate: total,
             lead,
             choices: [
-              ...selected.map((s) => picks[s.id] + " × " + s.name),
-              ...choices.map((o) => o.label),
+              ...selected.map(
+                (s) =>
+                  picks[s.id] + " × " + s.name + " · " + (s.color || s.label),
+              ),
+              ...choices.map((o) => choiceName(o.group_key) + " · " + o.label),
             ],
             line: {
               variant: finish.id,
@@ -301,12 +375,14 @@ function Picker({
                   />
                 )}
                 <span>
-                  {picks[s.id]} × {s.name}
+                  {picks[s.id]} × {s.name} · {s.color || s.label}
                 </span>
                 <strong>{money(s.price * picks[s.id])}</strong>
                 <button
                   type="button"
-                  aria-label={"Remove all " + s.name}
+                  aria-label={
+                    "Remove all " + s.name + " " + (s.color || s.label)
+                  }
                   onClick={() => change(s.id, 0)}
                 >
                   <X size={16} />
@@ -333,33 +409,33 @@ function Picker({
         )}
         {unavailable && (
           <p role="alert">
-            Only {limit(unavailable)} of {unavailable.name} available per
-            bouquet. Reduce the count or remove it.
+            Only {limit(unavailable)} of {unavailable.name} (
+            {unavailable.color || unavailable.label}) available per bouquet.
+            Reduce the count or remove it.
           </p>
         )}
         {finish.price > 0 && <p>Assembly {money(finish.price)}</p>}
         {groups.map((group) => (
-          <label key={group} className="finish-option">
-            {group.replaceAll("_", " ")}
-            <select
+          <div key={group} className="finish-option">
+            <ColorSelect
+              label={choiceName(group)}
               value={options[group]}
-              onChange={(e) =>
-                setOptions({ ...options, [group]: e.target.value })
-              }
-            >
-              {finish.options
+              onChange={(id) => setOptions({ ...options, [group]: id })}
+              items={finish.options
                 .filter((o) => o.group_key === group)
-                .map((o) => (
-                  <option value={o.id} key={o.id}>
-                    {o.label} ·{" "}
-                    {o.price_delta_centavos
+                .map((o) => ({
+                  id: o.id,
+                  label:
+                    o.label +
+                    " · " +
+                    (o.price_delta_centavos
                       ? "+" + money(o.price_delta_centavos)
-                      : "Included"}
-                  </option>
-                ))}
-            </select>
-          </label>
+                      : "Included"),
+                }))}
+            />
+          </div>
         ))}
+        {count > 0 && <BouquetPreview design={design} />}
         <label>
           Gift message (optional)
           <textarea
@@ -390,10 +466,6 @@ function Picker({
           Choose more stems
         </a>
       </form>
-      <a href="#arrangement" className="button stem-jump">
-        {count} {count === 1 ? "stem" : "stems"} ·{" "}
-        {money(count ? total * copies : 0)} · Review bouquet
-      </a>
     </div>
   );
 }

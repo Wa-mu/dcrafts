@@ -19,6 +19,12 @@ Set each value in the host's environment for the intended scope. Use a stable HT
 
 Run `npm run check:deploy` with exported variables. It reads the process environment only and checks format without printing credentials. It runs automatically during the npm build with `VERCEL=1` or `NETLIFY=true`. Plain local builds and GitHub tests can run without hosted credentials. Confirm credentials by exercising preview login and a private proof upload. Verify the preview sends the noindex header and restrict preview access at the host. Check the production build separately after changing any public setting.
 
+### Flower colors and preview
+
+- Create one active variant per stocked shade with a distinct SKU, approved price, opening inventory and cost. Fill in the color field and include the shade in the variant label. Staff and customer order histories use that label.
+- On the assembly product, create groups `wrap` and `ribbon`. Give each option a shade and material in its label, such as Blue paper or Pink satin. Enter the approved price delta and cost. For a made-to-order shop arrangement, add the `flower_color` group and include the stem count in the variant label, such as 7 stems. Review any saved carts before changing required groups.
+- Check shade names against [the illustration palette](../src/lib/bouquet.ts). Unknown shades use a neutral fallback. The picture shows up to 25 representative stems and stays in the shopper's browser. Always fulfill from the recorded order items and options.
+
 ### Data and recovery
 
 1. Confirm project identity and record the previous deployment, migration versions and a restorable backup of database and storage. Check `npx --yes supabase@3.8.0 migration list --linked` only against the approved project. Stop on unexpected history.

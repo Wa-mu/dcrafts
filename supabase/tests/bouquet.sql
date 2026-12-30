@@ -10,10 +10,12 @@ from (values ('test-rose','single-stems','ready_made',0),('test-iris','single-st
  ('test-posy','test-assembly','ready_made',0),('bouquet-finishing','test-assembly','made_to_order',1)) x(slug,category,mode,lead)
 join categories c on c.slug=x.category;
 insert into product_variants(product_id,sku,label,price_centavos,stock_on_hand,is_active)
-select id,'TEST-STEM-'||slug,'Test',case when slug='bouquet-finishing' then 0 else 10000 end,5,true
+select id,'TEST-STEM-'||slug,case when slug='test-rose' then 'Pink' else 'Test' end,case when slug='bouquet-finishing' then 0 else 10000 end,5,true
 from products where slug in ('test-rose','test-iris','test-posy','bouquet-finishing');
 insert into customization_options(product_id,group_key,option_key,label,price_delta_centavos,active)
-select id,'wrap','silk','Silk',2500,true from products where slug='bouquet-finishing';
+select id,g,k,l,price,true from products cross join (values
+  ('wrap','silk','Blue silk',2500),('ribbon','sage','Sage satin',0)
+) f(g,k,l,price) where slug='bouquet-finishing';
 
 set local role authenticated;
 set local request.jwt.claim.sub='00000000-0000-4000-8000-000000000777';
@@ -23,10 +25,11 @@ declare
  iris uuid:=(select id from product_variants where sku='TEST-STEM-test-iris');
  posy uuid:=(select id from product_variants where sku='TEST-STEM-test-posy');
  finish uuid:=(select id from product_variants where sku='TEST-STEM-bouquet-finishing');
- wrapping uuid:=(select o.id from customization_options o join products p on p.id=o.product_id where p.slug='bouquet-finishing');
+ wrapping uuid:=(select o.id from customization_options o join products p on p.id=o.product_id where p.slug='bouquet-finishing' and o.group_key='wrap');
+ ribbon uuid:=(select o.id from customization_options o join products p on p.id=o.product_id where p.slug='bouquet-finishing' and o.group_key='ribbon');
  line jsonb; payload jsonb; quote jsonb; oid uuid; tomorrow date:=(now() at time zone 'Asia/Manila')::date+1;
 begin
- line:=jsonb_build_object('variant',finish,'quantity',2,'options',jsonb_build_array(wrapping),'message','For you',
+ line:=jsonb_build_object('variant',finish,'quantity',2,'options',jsonb_build_array(wrapping,ribbon),'message','For you',
     'stems',jsonb_build_array(jsonb_build_object('variant',rose,'quantity',2,'price',1),jsonb_build_object('variant',iris,'quantity',1)));
  payload:=jsonb_build_object('lines',jsonb_build_array(line),'method','pickup','payment','cash','date',tomorrow,'name','Demo','phone','00000000000');
  quote:=order_quote(payload);
@@ -41,7 +44,9 @@ begin
  exception when others then if sqlerrm not like 'Insufficient available stock%' then raise; end if; end;
  oid:=place_order(payload,quote,gen_random_uuid());
  if (select count(*) from order_items where order_id=oid and customization_snapshot->>'bouquet'='1')<>3
-   or not exists(select from order_items where order_id=oid and variant_id=finish and customization_snapshot->>'message'='For you')
+   or not exists(select from order_items where order_id=oid and variant_id=finish and customization_snapshot->>'message'='For you'
+     and customization_snapshot->'options' @> '{"wrap":"Blue silk","ribbon":"Sage satin"}')
+   or not exists(select from order_items where order_id=oid and variant_id=rose and product_name_snapshot like '% / Pink')
    or (select reserved_qty from product_variants where id=rose)<>4 then raise exception 'Incorrect snapshot or reserve'; end if;
  perform advance_order(oid,'cancelled');
  if exists(select from product_variants where id in (rose,iris) and reserved_qty<>0) then raise exception 'Reservation not released'; end if;

@@ -148,4 +148,59 @@ begin
  end loop;
  insert into store_settings(key,value) values ('demo_stems_v2','true');
 end $$;
+
+-- Each sample color has its own SKU, opening movement and cost. Never
+-- replenish stock or overwrite edits on subsequent demo starts.
+do $$
+declare
+ staff uuid:=current_setting('demo.staff')::uuid;
+ today date:=(now() at time zone 'Asia/Manila')::date;
+ base record; shade text; vid uuid; oid uuid;
+begin
+ if exists(select from store_settings where key='demo_colors_v1') then return; end if;
+ for base in
+   select v.*, c.slug='demo-stems' as stem from product_variants v
+   join products p on p.id=v.product_id join categories c on c.id=p.category_id
+   where (v.sku='DEMO-DAI' or v.sku like 'DEMO-STEM-%' or v.sku in
+     ('DEMO-RED','DEMO-RED-L','DEMO-VIO','DEMO-LIL','DEMO-SKY'))
+     and p.slug like 'demo-%' and v.is_active
+ loop
+   if base.stem and base.label='Single stem' then
+     update product_variants set label=base.color where id=base.id;
+   elsif not base.stem and base.label in ('Classic','Deluxe','Mini','Petite') then
+     update product_variants set label=base.label||' · '||base.color where id=base.id;
+   end if;
+   for shade in select name from unnest(array['Pink','White','Lavender','Blue','Red','Yellow'])
+     with ordinality palette(name,n) where name<>base.color order by n limit (case when base.stem then 5 else 2 end)
+   loop
+     insert into product_variants(product_id,sku,label,color,price_centavos,stock_on_hand,is_active)
+       values(base.product_id,base.sku||'-'||upper(shade),case when base.stem then shade else base.label||' · '||shade end,
+         shade,base.price_centavos,12,true) returning id into vid;
+     insert into inventory_movements(variant_id,delta_on_hand,delta_reserved,reason,idempotency_key,actor_id)
+       values(vid,12,0,'Sample color opening stock',gen_random_uuid(),staff);
+     insert into standard_costs(variant_id,material_cost_centavos,wrap_cost_centavos,effective_from,created_by,note)
+       values(vid,base.price_centavos*3/10,case when base.stem then 0 else 3000 end,today,staff,'Sample color cost');
+   end loop;
+ end loop;
+ for base in
+   select p.id, x.* from products p cross join (values
+     ('wrap','ivory','Ivory paper'),('wrap','sage','Sage paper'),('wrap','lilac','Lavender paper'),
+     ('wrap','blue','Blue paper'),('wrap','pink','Pink paper'),
+     ('ribbon','pink','Pink satin'),('ribbon','lilac','Lavender satin'),('ribbon','blue','Blue satin'),
+     ('ribbon','red','Red satin'),('ribbon','gold','Gold satin'),
+     ('flower_color','pink','Pink flowers'),('flower_color','yellow','Yellow flowers'),
+     ('flower_color','lilac','Lavender flowers'),('flower_color','white','White flowers'),
+     ('flower_color','red','Red flowers'),('flower_color','blue','Blue flowers'),
+     ('flower_color','mixed','Mixed colors')
+   ) x(grp,key,label)
+   where p.slug in ('bouquet-finishing','demo-garden','demo-sunshine')
+     and (p.slug<>'bouquet-finishing' or grp<>'flower_color')
+ loop
+   insert into customization_options(product_id,group_key,option_key,label,price_delta_centavos,active)
+     values(base.id,base.grp,base.key,base.label,0,true) returning id into oid;
+   insert into standard_costs(option_id,wrap_cost_centavos,effective_from,created_by,note)
+     values(oid,case when base.grp='flower_color' then 0 else 500 end,today,staff,'Sample color choice');
+ end loop;
+ insert into store_settings(key,value) values ('demo_colors_v1','true');
+end $$;
 commit;
