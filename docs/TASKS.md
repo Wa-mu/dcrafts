@@ -13,7 +13,7 @@ Application code for phases 01–12 has been exercised locally. Migrations 00100
 - [x] P09 — [Basic custom bouquet builder](../prompts/PHASE_09_CUSTOMIZATION.md) (Antigravity + Codex sequentially) — verified SQL customization quote/required-group/capacity/snapshot tests, cart sync event, and desktop/mobile rendering.
 - [x] P10 — [Installable web and UI refinement](../prompts/PHASE_10_PWA.md) (Antigravity) — verified manifest, icons, SW activation, cache allowlist (no private routes), and offline navigation fallback in headless Chrome.
 - [x] P11 — [Testing, security and optimization](../prompts/PHASE_11_TESTING.md) (Codex) — verified lint, typecheck, build, `npm audit --omit=dev` (0 vulnerabilities), secret scan (0 literals), `access.sql`, `commerce.sql`, `concurrency.mjs`, and `tests/browser-smoke.mjs` (0 console errors/exceptions).
-- [ ] P12 — [Preview and production readiness](../prompts/PHASE_12_DEPLOYMENT.md) (Codex) — partial; first five migrations synced to hosted development, `robots.txt` and `sitemap.xml` added, `netlify.toml` and CI workflow ready; CI verification, preview/production deploy, OAuth allowlists, and owner launch sign-off pending.
+- [ ] P12 — [Preview and production readiness](../prompts/PHASE_12_DEPLOYMENT.md) (Codex) — partial; first five migrations synced to hosted development, `robots.txt` and `sitemap.xml` added, `netlify.toml` ready and GitHub CI verified. Preview and production deployment, OAuth allowlists and owner launch sign-off remain pending.
 
 See [the project scope](PROJECT.md) for owner inputs and blockers.
 
@@ -29,5 +29,5 @@ See [the project scope](PROJECT.md) for owner inputs and blockers.
 - [x] Verified staff finance, CSV, cash close and corrections, transfer matching, expenses, and fulfilled cost snapshots with SQL, unit and browser tests. See [local finance walkthrough](FINANCE_DEMO.md).
 - [x] Seeded six local sample flowers, nine variants, four studio photos, three reference photos, staff and shopper identities and a three-channel sample day. Hosted data unchanged.
 - [x] Prepared the app, lockfile, Supabase migrations, tests, demo assets and verification workflow for [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts). Kept local credentials, original photos and build output out of Git.
-- [x] Pushed the application to the owner's public main branch. Verified remote commit `c1dc145` and a clean application build without local credentials. Pinned the Supabase CLI after the first CI run hit a release lookup rate limit.
+- [x] Pushed the application to the owner's public main branch. Verified a clean application build without local credentials. [GitHub Actions passed both the application and database jobs](https://github.com/Wa-mu/dcrafts/actions/runs/52720352048) for `398e4c1` after pinning the Supabase CLI.
 - [ ] Owner to confirm cost and return assumptions, closing practices and real merchant references. Reconcile a business day before any hosted rollout.

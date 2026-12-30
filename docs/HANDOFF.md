@@ -10,9 +10,9 @@ Open [the shop](http://127.0.0.1:3000/shop) and [choose a demo role](http://127.
 - Finance lives in `src/app/admin/reports`, `src/lib/finance.ts` and migrations 00600–00800. Reports and CSV share the same staff-only activity query. See [D10–D11](DECISIONS.md) for cost timing and demo isolation.
 - Lint, typecheck, production build, six unit tests, production dependency audit, access/commerce/finance SQL suites and the two-buyer stock race passed. Chrome passed 12 public routes at desktop and mobile widths, guest cart, protected redirects, service worker and offline checks, both demo roles, finance at 320/768/1280px and CSV reconciliation. Tested a real local expense, reversal and adjusted close through the UI.
 
-## Next work
+[GitHub Actions verified the app and database on main](https://github.com/Wa-mu/dcrafts/actions/runs/52720352048). CI and the demo use Supabase CLI 3.8.0 through npm to avoid a release lookup rate limit. A fresh install also passed a local build with no environment file.
 
-The first GitHub Actions application job passed. A GitHub release lookup rate limit blocked Supabase setup, so the verification workflow and demo now use the same pinned CLI through npm. Check [the latest Verify run](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml) for both jobs.
+## Next work
 
 1. Reconcile a representative day with the owner and confirm costs, labor, returns, damage and close practices. Contribution is enabled for the demo only by default.
 2. Hosted development previously had migrations through 00500. No hosted migration or deployment was performed. Review the remaining migrations and back up data before any authorized rollout. Verify Google login, cancellation, logout, checkout return and the real owner identity before granting access. Rotate the Google OAuth secret before launch and configure the server-only credential for proof uploads.
