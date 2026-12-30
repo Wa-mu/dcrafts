@@ -1,0 +1,80 @@
+export type Line = {
+  variant?: string;
+  quantity: number;
+  options?: string[];
+  message?: string;
+  manual?: string;
+  price?: number;
+};
+export type BasketEntry = {
+  line: Line;
+  label: string;
+  estimate: number;
+  choices?: string[];
+  lead?: number;
+};
+export type Quote = {
+  items: { name: string; unit: number; quantity: number }[];
+  subtotal: number;
+  discount: number;
+  fee: number;
+  total: number;
+  earliest: string;
+};
+export const money = (value: number) =>
+  new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
+    value / 100,
+  );
+export const basketKey = "dcrafts-cart-v1";
+export function parseBasket(raw: string | null): BasketEntry[] {
+  try {
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (x) =>
+            typeof x?.label === "string" &&
+            Number.isSafeInteger(x.estimate) &&
+            x.estimate >= 0 &&
+            (x.choices === undefined ||
+              (Array.isArray(x.choices) &&
+                x.choices.every(
+                  (label: unknown) => typeof label === "string",
+                ))) &&
+            (x.lead === undefined ||
+              (Number.isInteger(x.lead) && x.lead >= 0 && x.lead < 36500)) &&
+            (x.line?.options === undefined ||
+              (Array.isArray(x.line.options) &&
+                x.line.options.every(
+                  (id: unknown) => typeof id === "string",
+                ))) &&
+            typeof x.line?.variant === "string" &&
+            Number.isInteger(x.line.quantity) &&
+            x.line.quantity > 0,
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+export function deliveryFeeCentavos(setting: unknown): number | null {
+  if (
+    typeof setting === "object" &&
+    setting !== null &&
+    "delivery_centavos" in setting &&
+    typeof (setting as { delivery_centavos?: unknown }).delivery_centavos ===
+      "number" &&
+    Number.isFinite(
+      (setting as { delivery_centavos: number }).delivery_centavos,
+    )
+  ) {
+    return (setting as { delivery_centavos: number }).delivery_centavos;
+  }
+  return null;
+}
+export function readBasket(): BasketEntry[] {
+  try {
+    return parseBasket(localStorage.getItem(basketKey));
+  } catch {
+    return [];
+  }
+}

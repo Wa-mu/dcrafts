@@ -1,0 +1,17 @@
+# Decisions log
+
+| ID | Status | Decision and reason |
+|---|---|---|
+| D01 | Proposed baseline | Next.js + Supabase for Vercel and managed backend |
+| D02 | Proposed baseline | Google-only initial web sign-in/up through Supabase, future Apple support |
+| D03 | Proposed baseline | One order/inventory model for website, Instagram, POS |
+| D04 | Proposed baseline | Manual merchant QR first, hosted gateway later |
+| D05 | Proposed baseline | PWA first, Expo native customer app later |
+| D06 | Proposed baseline | Cream/rose/sage design, real owner assets pending |
+| D07 | Required before launch | Vercel appropriate commercial plan or owner-approved alternative |
+| D08 | Proposed baseline | Integer centavos, snapshot line items, stock reservation transactions |
+| D09 | Implemented 2026-12-29 | Include the least expensive choice in every required option group when displaying starting prices, sorting and applying a budget. Prefer available variants when showing a price. The database still quotes the selected options and checks prices at confirmation. |
+| D10 | Implemented locally 2026-12-30 | Use one staff-only activity query for the report and CSV. Count receipts and refunds by verification date, sales by fulfillment date and direct expenses on the later of expense or fulfillment. Exclude orders with incomplete costs from estimated contribution. Keep material costs on refunds. Owner approval is pending for return, damage and labor assumptions. |
+| D11 | Implemented locally 2026-12-30 | Keep the sample catalog and two demo identities in local Docker Supabase. The loopback demo runner uses real Supabase sessions and existing policies. Keeping the seed separate from migrations protects hosted catalogs from sample data. |
+
+Record substantive changes as a new row with date, reason, consequences, status and owner approval if needed. Confirm actual owner inputs in PROJECT.md. Existing Instagram palette/catalog have not been inspected.

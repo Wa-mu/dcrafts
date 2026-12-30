@@ -1,0 +1,2 @@
+import type {MetadataRoute} from "next";
+export default function manifest():MetadataRoute.Manifest{return {id:"/",name:"D’Crafts Flower Studio",short_name:"D’Crafts",start_url:"/",scope:"/",display:"standalone",theme_color:"#fff9f3",background_color:"#fff9f3",icons:[{src:"/icons/flower-192.png",sizes:"192x192",type:"image/png"},{src:"/icons/flower-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"},{src:"/icons/flower-512.png",sizes:"512x512",type:"image/png",purpose:"any"}]}}

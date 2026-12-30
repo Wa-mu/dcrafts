@@ -1,0 +1,23 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vercel/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db
+supabase/.temp/
+supabase/.branches/
+next-env.d.ts
+*.tsbuildinfo
+# Local skill downloads and owner-provided originals. App photos are in public/images.
+.agents/skills/
+/img/
