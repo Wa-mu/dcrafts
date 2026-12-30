@@ -54,7 +54,9 @@ export function BouquetBuilder(props: Props) {
         <Link href="/custom-bouquet">Start a new bouquet</Link>
       </p>
     );
-  return <Picker {...props} items={items} original={original} />;
+  return (
+    <Picker {...props} loaded={loaded} items={items} original={original} />
+  );
 }
 function Picker({
   stems,
@@ -63,8 +65,9 @@ function Picker({
   count: initialCount,
   edit,
   items,
+  loaded,
   original,
-}: Props & { items: BasketEntry[]; original?: BasketEntry }) {
+}: Props & { loaded: boolean; items: BasketEntry[]; original?: BasketEntry }) {
   const router = useRouter();
   const [prior] = useState(original);
   const copies = prior?.line.quantity ?? 1;
@@ -152,7 +155,7 @@ function Picker({
     (id) => picks[id] && !stems.some((s) => s.id === id),
   );
   return (
-    <div className="bouquet-layout">
+    <div className="bouquet-layout" inert={!loaded} aria-busy={!loaded}>
       <section aria-label="Choose individual stems" id="stems">
         <p>
           Choose a color, then add a stem. Switch colors to mix shades of the

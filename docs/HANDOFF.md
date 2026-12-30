@@ -2,11 +2,11 @@
 
 The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Color customization
+## Local startup
 
-The [local demo](http://127.0.0.1:3000/shop/demo-daisy) has six shades per single flower. In [Build a bouquet](http://127.0.0.1:3000/custom-bouquet), switch shades and add more stems to mix colors. Eight wrap options and eight ribbons update the sample illustration. It stays with the cart through checkout and shows up to 25 representative flowers. Order records use variant labels and finish options. See [hosted catalog setup](DEPLOYMENT.md) and D15.
+Open the [shop](http://127.0.0.1:3000/shop) or double-click `Start Dcrafts.cmd` in the project folder to start or recover it. The [demo instructions](../README.md) cover setup. Docker reported a healthy gateway but Windows received empty replies on 54321. Restarting only `supabase_kong_dcrafts` restored the catalog. The new launcher checks the host port before reusing an existing demo. Bouquet controls wait for cart hydration.
 
-Production build, lint, TypeScript, 14 unit tests and the rollback-only SQL order test passed. Chrome verified color selection, builder handoff, a two-color daisy mix, preview persistence through cart edits, checkout pricing, mobile layout, staff finance and offline use without console errors. Only the local demo seed was updated. No migration required for colors.
+Production demo start, warm Windows launcher, simulated empty-reply recovery, both local addresses, lint, TypeScript, 14 tests and Chrome smoke checks passed. Chrome covered the color builder, edits, server quote, staff finance and offline behavior. Starting Docker Desktop from a fully stopped state and fresh installation were not exercised. See D15 and D16 for color setup and local recovery.
 
 ## Before release
 

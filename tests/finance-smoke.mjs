@@ -3,7 +3,21 @@ import assert from "node:assert/strict";
 // Run via browser-smoke.mjs on a freshly seeded local demo.
 export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   assert.equal(baseUrl, "http://127.0.0.1:3000");
-  const go = (path) => navigate(cdp, baseUrl + path);
+  async function go(path) {
+    await navigate(cdp, baseUrl + path);
+    if (path.startsWith("/custom-bouquet")) {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        if (
+          await js(
+            '!!document.querySelector(".bouquet-layout:not([inert]) .stem-card")',
+          )
+        )
+          return;
+        await sleep(100);
+      }
+      throw new Error("Bouquet controls did not become ready");
+    }
+  }
   const js = (expr) => evalJs(cdp, expr);
   const content = () => js('document.querySelector("main").innerText');
   const size = (width) =>
@@ -106,12 +120,6 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   await login("buyer", "/shop");
   await js('localStorage.removeItem("dcrafts-cart-v1")');
   await go("/custom-bouquet");
-  for (
-    let i = 0;
-    i < 40 && !(await js('!!document.querySelector(".stem-card")'));
-    i++
-  )
-    await sleep(150);
   assert.equal(
     await js('document.querySelectorAll(".stem-card").length'),
     20,
@@ -151,12 +159,6 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   assert.match(await content(), /Congratulations/);
   assert.match(await preview(), /Woven mesh wrap, Rose velvet ribbon/);
   await go("/custom-bouquet?edit=0");
-  for (
-    let i = 0;
-    i < 40 && !(await js('!!document.querySelector(".stem-card")'));
-    i++
-  )
-    await sleep(150);
   await js(
     "document.querySelector('button[aria-label=\"Remove one Blush Daisy\"]').click()",
   );

@@ -4,16 +4,16 @@ D'Crafts is a Filipino handmade flower shop. The local app uses Next.js App Rout
 
 ## Try the local demo
 
-Start Docker Desktop and install Node.js 24 LTS. From the project root in PowerShell, run
+Install Node.js 24 LTS and Docker Desktop. On Windows, double-click **Start Dcrafts.cmd** in the project folder. Keep its window open while using the app. Wait for the server to be ready and visit [the shop](http://127.0.0.1:3000/shop). Run the launcher again if the shop stops loading after Docker restarts.
+
+Alternatively, in PowerShell from the project root, run the following. The install step is needed on first setup or after dependency changes.
 
 ```powershell
 npm.cmd ci
-npx.cmd --yes supabase@3.8.0 start -x studio,logflare,vector,imgproxy,edge-runtime,realtime,supavisor,postgres-meta
-npx.cmd --yes supabase@3.8.0 migration up --local
 npm.cmd run demo -- --production
 ```
 
-Open the [flower shop](http://127.0.0.1:3000/shop), [build a bouquet from 20 stems](http://127.0.0.1:3000/custom-bouquet) or [choose a demo account](http://127.0.0.1:3000/login). For development with live reload, use `npm.cmd run demo`. The demo connects to local Docker Supabase for that process, leaving `.env.local` unchanged. Restarting preserves edits and orders. Keep demo mode on loopback and use fictional details only.
+Open the [flower shop](http://127.0.0.1:3000/shop), [build a bouquet from 20 stems](http://127.0.0.1:3000/custom-bouquet) or [choose a demo account](http://127.0.0.1:3000/login). The launcher checks Docker, starts missing local Supabase services, applies pending local migrations and checks the API from the host. It can restart the project's gateway if the port is unresponsive. A running demo is reused. To switch to live reload, stop the existing server first and use `npm.cmd run demo`. The demo connects to local Docker Supabase for that process, leaving `.env.local` unchanged. Restarting preserves edits and orders. Keep demo mode on loopback and use fictional details only.
 
 The [finance walkthrough](docs/FINANCE_DEMO.md) lists sample totals, sample image details and checks. Normal development uses the configured Supabase project and Google sign-in. See [local authentication](docs/LOCAL_AUTH.md) for setup.
 
