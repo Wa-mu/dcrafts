@@ -32,3 +32,4 @@ See [the project scope](PROJECT.md) for owner inputs and blockers.
 - [x] Prepared the app, lockfile, Supabase migrations, tests, demo assets and verification workflow for [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts). Kept local credentials, original photos and build output out of Git.
 - [x] Pushed the application to the owner's public main branch. Verified a clean application build without local credentials. [GitHub Actions passed both the application and database jobs](https://github.com/Wa-mu/dcrafts/actions/runs/52720352048) for `398e4c1` after pinning the Supabase CLI.
 - [ ] Owner to confirm cost and return assumptions, closing practices and real merchant references. Reconcile a business day before any hosted rollout.
+- [x] Added priced 1-, 5- and 10-stem choices, custom quantities and a mixed bouquet link on individual flowers. Verified prices, cart quantities and builder handoff in Chrome.

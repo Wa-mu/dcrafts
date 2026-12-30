@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { displaySelection, optionCost } from "../src/lib/selection.ts";
+import {
+  displaySelection,
+  optionCost,
+  stemsInCart,
+} from "../src/lib/selection.ts";
 
 const options = [
   { id: "satin", group_key: "wrap", price_delta_centavos: 4000 },
@@ -57,4 +61,14 @@ test("Unavailable products remain distinguishable from missing variants", () => 
   const empty = displaySelection({ ...product, product_variants: [] });
   assert.equal(empty.available, false);
   assert.equal(empty.cheapest, undefined);
+});
+
+test("stem availability includes loose stems and repeated bouquets except the one being edited", () => {
+  const items = [
+    { line: { variant: "rose", quantity: 5 } },
+    { line: { quantity: 2, stems: [{ variant: "rose", quantity: 3 }] } },
+    { line: { variant: "tulip", quantity: 10 } },
+  ];
+  assert.equal(stemsInCart(items, "rose"), 11);
+  assert.equal(stemsInCart(items, "rose", 1), 5);
 });

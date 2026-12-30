@@ -12,10 +12,6 @@ export default async function Detail({
   const [p] = await catalog((await params).slug);
   if (!p || p.slug === "bouquet-finishing") notFound();
   const variant = (await searchParams).variant;
-  const start =
-    p.product_variants.find(
-      (v) => v.id === variant && v.stock_on_hand > v.reserved_qty,
-    ) ?? p.product_variants.find((v) => v.stock_on_hand > v.reserved_qty);
   const db = await database();
   const {
     data: { user },
@@ -55,17 +51,6 @@ export default async function Detail({
           <small>{p.categories.name}</small>
           <h1>{p.name}</h1>
           <p>{p.description}</p>
-          {start &&
-            p.fulfillment_mode === "ready_made" &&
-            !p.customization_options.length &&
-            ["single-stems", "demo-stems"].includes(p.categories.slug) && (
-              <Link
-                className="button secondary mt-4"
-                href={"/custom-bouquet?stem=" + start.id}
-              >
-                Start a bouquet with this stem
-              </Link>
-            )}
           <Configure
             product={p}
             initialVariant={typeof variant === "string" ? variant : undefined}

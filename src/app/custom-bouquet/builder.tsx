@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { stemsInCart } from "@/lib/selection";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,13 @@ type Finish = {
     price_delta_centavos: number;
   }[];
 };
-type Props = { stems: Stem[]; finish: Finish; edit?: number; initial: string };
+type Props = {
+  stems: Stem[];
+  finish: Finish;
+  edit?: number;
+  count: number;
+  initial: string;
+};
 
 export function BouquetBuilder(props: Props) {
   const { items, loaded } = useBasket();
@@ -48,6 +55,7 @@ function Picker({
   stems,
   finish,
   initial,
+  count: initialCount,
   edit,
   items,
   original,
@@ -63,7 +71,7 @@ function Picker({
       prior?.line.stems?.map((s) => [s.variant, s.quantity]) ??
         stems
           .filter((s) => s.id === initial && s.available)
-          .map((s) => [s.id, 1]),
+          .map((s) => [s.id, Math.min(initialCount, s.available)]),
     ),
   );
   const [options, setOptions] = useState<Record<string, string>>(() =>
@@ -96,18 +104,7 @@ function Picker({
         .includes(query.trim().toLowerCase()),
   );
   function limit(stem: Stem) {
-    const used = items.reduce(
-      (sum, { line }, i) =>
-        i === edit
-          ? sum
-          : sum +
-            line.quantity *
-              (line.variant === stem.id
-                ? 1
-                : (line.stems?.find((s) => s.variant === stem.id)?.quantity ??
-                  0)),
-      0,
-    );
+    const used = stemsInCart(items, stem.id, edit);
     return Math.max(
       0,
       Math.floor(Math.min(99, stem.available - used) / copies),

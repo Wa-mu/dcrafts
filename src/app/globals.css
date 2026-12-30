@@ -954,6 +954,31 @@ footer {
   opacity: 0.65;
   cursor: default;
 }
+.stem-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+.stem-sizes button {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.1rem;
+  border: 1px solid var(--rose);
+  border-radius: 0.8rem;
+  font-size: clamp(0.8rem, 3.5vw, 1rem);
+  color: var(--rose-hover);
+  overflow-wrap: anywhere;
+}
+.stem-sizes span {
+  font-size: 0.88em;
+}
+.stem-sizes button[aria-pressed="true"] {
+  background: var(--blush);
+  box-shadow: inset 0 0 0 1px var(--rose);
+}
+.stem-sizes button:enabled:hover {
+  background: var(--blush);
+}
 .configure legend {
   font-size: 0.9rem;
   font-weight: 700;

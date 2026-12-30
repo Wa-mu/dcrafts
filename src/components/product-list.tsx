@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Flower2 } from "lucide-react";
-import { displaySelection } from "@/lib/selection";
+import { displaySelection, isStem } from "@/lib/selection";
 import type { Product } from "@/lib/store";
 import { money } from "@/lib/basket";
 export function ProductList({
@@ -42,7 +42,11 @@ export function ProductList({
               <p>
                 {variable && "From "}
                 {money(price)}
+                {isStem(p) && " per stem"}
               </p>
+            )}
+            {isStem(p) && available && (
+              <small>1, 5 or 10 stems · Mix your own</small>
             )}
             <small>
               {available

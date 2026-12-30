@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/store";
-import { optionCost } from "@/lib/selection";
+import { optionCost, isStem, stemsInCart } from "@/lib/selection";
 import { money, readBasket } from "@/lib/basket";
-import { saveBasket } from "./use-basket";
+import { saveBasket, useBasket } from "./use-basket";
 import { Quantity } from "./quantity";
 import { Button } from "./ui";
 import Link from "next/link";
@@ -27,7 +27,9 @@ export function Configure({
     ordered.find((v) => made || v.stock_on_hand > v.reserved_qty) ??
     ordered[0];
   const [variant, setVariant] = useState(first?.id);
-  const [qty, setQty] = useState(1);
+  const { items } = useBasket();
+  const stem = isStem(product);
+  const [requested, setQty] = useState(1);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [status, setStatus] = useState("");
   const selected = variants.find((v) => v.id === variant);
@@ -38,6 +40,10 @@ export function Configure({
   const available = made
     ? 99
     : Math.min(99, selected.stock_on_hand - selected.reserved_qty);
+  const remaining = stem
+    ? Math.max(0, available - stemsInCart(items, selected.id))
+    : available;
+  const qty = Math.min(requested, remaining || 1);
   const name = product.name + " / " + selected.label;
   const days = product.lead_time_days;
   return (
@@ -58,11 +64,17 @@ export function Configure({
       onChange={() => setStatus("")}
       onSubmit={(e) => {
         e.preventDefault();
-        if (!available || qty > available) return;
+        if (!remaining || qty > remaining) return;
         const message = String(
           new FormData(e.currentTarget).get("message") || "",
         ).trim();
         const basket = readBasket();
+        if (stem && stemsInCart(basket, selected.id) + qty > available) {
+          setStatus(
+            "Your cart has changed. Check your stem count before adding more.",
+          );
+          return;
+        }
         const existing = basket.find((b) => b.line.variant === selected.id);
         const optionIds = chosen.map((o) => o.id).sort();
         if (
@@ -103,23 +115,64 @@ export function Configure({
         );
       }}
     >
-      <label>
-        Flower variant
-        <select
-          value={variant}
-          onChange={(e) => {
-            setVariant(e.target.value);
-            setQty(1);
-          }}
-        >
-          {ordered.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.label} · {money(v.price_centavos)}
-              {!made && v.stock_on_hand <= v.reserved_qty ? " · Sold out" : ""}
-            </option>
-          ))}
-        </select>
-      </label>
+      {(!stem || ordered.length > 1) && (
+        <label>
+          Flower variant
+          <select
+            value={variant}
+            onChange={(e) => {
+              setVariant(e.target.value);
+              setQty(1);
+            }}
+          >
+            {ordered.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.label} · {money(v.price_centavos)}
+                {!made && v.stock_on_hand <= v.reserved_qty
+                  ? " · Sold out"
+                  : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {stem && (
+        <fieldset>
+          <legend>Choose your stems</legend>
+          <div className="stem-sizes">
+            {[1, 5, 10].map((n) => (
+              <button
+                key={n}
+                type="button"
+                disabled={remaining < n}
+                aria-pressed={remaining > 0 && qty === n}
+                onClick={() => {
+                  setQty(n);
+                  setStatus("");
+                }}
+              >
+                <strong>{n === 1 ? "1 stem" : n + " stems"}</strong>
+                <span>{money(price * n)}</span>
+              </button>
+            ))}
+          </div>
+          {remaining > 0 && (
+            <>
+              <Link
+                className="button secondary mt-3 w-full"
+                href={"/custom-bouquet?stem=" + selected.id + "&count=" + qty}
+              >
+                Mix &amp; customize your bouquet
+              </Link>
+              <small>
+                Start with {qty} {qty === 1 ? "stem" : "stems"} and add other
+                flowers, wrapping and ribbon. Enter your gift message in the
+                builder.
+              </small>
+            </>
+          )}
+        </fieldset>
+      )}
       {groups.length > 0 && (
         <fieldset className="fields">
           <legend>Required choices</legend>
@@ -155,12 +208,15 @@ export function Configure({
       </label>
       <div className="row">
         <div>
-          <strong>{selected.label}</strong>
+          <strong>{stem ? "Stem count" : selected.label}</strong>
           <small>
             {made
               ? "Made to order"
               : available
-                ? available + " available"
+                ? remaining
+                  ? remaining +
+                    (remaining < available ? " more available" : " available")
+                  : "All available stems in cart"
                 : "Sold out"}{" "}
             ·{" "}
             {days
@@ -168,11 +224,11 @@ export function Configure({
               : "Ready today"}
           </small>
         </div>
-        {available > 0 && (
+        {remaining > 0 && (
           <Quantity
             name={name}
             value={qty}
-            max={available}
+            max={remaining}
             onChange={(value) => {
               setQty(value);
               setStatus("");
@@ -189,9 +245,9 @@ export function Configure({
           </span>
           <strong aria-live="polite">{money(price * qty)}</strong>
         </div>
-        <Button disabled={!available}>
+        <Button disabled={!remaining}>
           <ShoppingBag size={18} aria-hidden="true" />
-          {available ? "Add to cart" : "Sold out"}
+          {remaining ? "Add to cart" : available ? "All in cart" : "Sold out"}
         </Button>
       </div>
       <div className="row">

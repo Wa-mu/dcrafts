@@ -1,3 +1,4 @@
+import type { BasketEntry } from "./basket";
 import type { Product } from "./store";
 
 type Option = Pick<
@@ -46,4 +47,26 @@ export function displaySelection(product: Product) {
     product.customization_options.length > 0 ||
     display.some((v) => v.price_centavos !== cheapest.price_centavos);
   return { cheapest, price, variable, available: available.length > 0 };
+}
+
+export function isStem(p: Product) {
+  return (
+    ["single-stems", "demo-stems"].includes(p.categories.slug) &&
+    p.fulfillment_mode === "ready_made" &&
+    !p.customization_options.length
+  );
+}
+
+export function stemsInCart(items: BasketEntry[], id: string, edit?: number) {
+  return items.reduce(
+    (sum, { line }, i) =>
+      i === edit
+        ? sum
+        : sum +
+          line.quantity *
+            (line.variant === id
+              ? 1
+              : (line.stems?.find((s) => s.variant === id)?.quantity ?? 0)),
+    0,
+  );
 }

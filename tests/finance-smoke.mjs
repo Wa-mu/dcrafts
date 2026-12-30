@@ -24,6 +24,41 @@ export async function financeSmoke({ navigate, evalJs, cdp, sleep, baseUrl }) {
   }
   await go("/shop");
   assert.equal(await js('document.querySelectorAll(".tile").length'), 25);
+  await go("/shop/demo-daisy");
+  for (const width of [320, 390, 768, 1280]) {
+    await size(width);
+    assert.ok(
+      await js("document.documentElement.scrollWidth<=innerWidth"),
+      "Flower sizes overflow at " + width,
+    );
+  }
+  const total = () =>
+    js('document.querySelector(".purchase strong").textContent');
+  assert.equal(await total(), "₱120.00");
+  await js('document.querySelectorAll(".stem-sizes button")[1].click()');
+  await sleep(150);
+  assert.equal(await total(), "₱600.00");
+  const mixed = await js(
+    'document.querySelector(".configure fieldset a").getAttribute("href")',
+  );
+  await js('document.querySelectorAll(".stem-sizes button")[2].click()');
+  await sleep(150);
+  assert.equal(await total(), "₱1,200.00");
+  await js('document.querySelector(".purchase button").click()');
+  await sleep(150);
+  assert.equal(
+    await js(
+      'JSON.parse(localStorage.getItem("dcrafts-cart-v1"))[0].line.quantity',
+    ),
+    10,
+  );
+  await go(mixed);
+  assert.match(await content(), /5 stems/);
+  assert.match(
+    await js('document.querySelector(".stem-list").innerText'),
+    /Blush Daisy/,
+  );
+  await js('localStorage.removeItem("dcrafts-cart-v1")');
   await go("/shop/demo-garden");
   assert.equal(
     await js('document.querySelectorAll(".product-gallery img").length'),

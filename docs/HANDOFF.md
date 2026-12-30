@@ -2,15 +2,11 @@
 
 The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
 
-## Current demo
+## Shop sizes
 
-- [Build a bouquet](http://127.0.0.1:3000/custom-bouquet) mixes 20 individual pipe-cleaner stems. The [shop](http://127.0.0.1:3000/shop) also has five arrangements. Four optimized studio photos are preserved. The [22 generated sample images and prompts](../scripts/demo/flowers/README.md) are for the demo.
-- Use [demo login](http://127.0.0.1:3000/login) for shopper and staff sessions. The sample day is 2026-12-30. Existing orders and stock survive restarts. See [setup](../README.md) and [finance and bouquet checks](FINANCE_DEMO.md).
-- The local stack has migrations 00100–00900. Apply missing migrations with `npx.cmd --yes supabase@3.8.0 migration up --local` before running `npm.cmd run demo -- --production`. See [D12](DECISIONS.md) for grouped checkout and inventory handling.
+Open [Blush Daisy](http://127.0.0.1:3000/shop/demo-daisy) in the [local demo](../README.md). All 20 individual flowers have priced presets for 1, 5 and 10 stems, a quantity stepper and a mixed bouquet link. The builder takes the selected flower and count. Choose wrapping, ribbon and gift message there. The five ready-designed arrangements retain their existing choices. See D13 for pricing and stock.
 
-## Verified locally
-
-Production build, lint, TypeScript, six unit tests and SQL access, commerce, finance and bouquet tests passed. Chrome checked desktop and mobile routes, all 20 stem images, a ₱455 bouquet edited to ₱335 through checkout review, finance, redirects and offline behavior with no console errors. SQL verified grouped order placement, reservations and release on cancellation. Check the [latest GitHub run](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml) for CI.
+Production build, lint, TypeScript and seven unit tests passed. Chrome verified responsive sizes, the cart, the five-stem builder handoff, mixed bouquet edits, checkout review, finance and offline behavior. A separate local checkout review confirmed ₱1,200 for ten daisies. No new order was placed. Use [demo login](http://127.0.0.1:3000/login) for buyer and staff checks. See [finance walkthrough](FINANCE_DEMO.md) and [demo image provenance](../scripts/demo/flowers/README.md).
 
 ## Next work
 
