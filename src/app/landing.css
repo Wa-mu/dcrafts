@@ -41,7 +41,7 @@
   padding-left: clamp(0px, 1.8vw, 1.5rem);
 }
 .landing .hero h1 {
-  font-size: clamp(3.5rem, 6.65vw, 5.8rem);
+  font-size: clamp(3.5rem, 6.65vw, 6.25rem);
   margin: 0.25em 0 0.32em;
 }
 .landing .lead,

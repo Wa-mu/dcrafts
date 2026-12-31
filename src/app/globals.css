@@ -34,7 +34,7 @@ body {
   padding-bottom: var(--bottom);
 }
 .wrap {
-  width: min(91%, 76rem);
+  width: min(94%, 92rem);
   margin-inline: auto;
 }
 header {

@@ -155,7 +155,7 @@ export default async function Home() {
               height={1200}
               loading="eager"
               fetchPriority="high"
-              sizes="(max-width: 750px) 82vw, (max-width: 1336px) 39vw, 520px"
+              sizes="(max-width: 750px) 82vw, (max-width: 1566px) 40vw, 620px"
             />
           </div>
           <div className="snapshot">
@@ -165,7 +165,7 @@ export default async function Home() {
               width={674}
               height={794}
               loading="eager"
-              sizes="(max-width: 750px) 31vw, 200px"
+              sizes="(max-width: 750px) 31vw, 240px"
             />
           </div>
           <Botanical />
