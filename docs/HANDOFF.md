@@ -1,13 +1,15 @@
-# D’Crafts handoff · 2026-12-30
+# D’Crafts handoff · 2026-12-31
 
-The owner requests commits and pushes of completed project changes to [Wa-mu/dcrafts](https://github.com/Wa-mu/dcrafts) after each task. This repository is public. Keep secrets, customer data and original JPEGs local. Deployment and hosted database changes require separate approval.
+## Release preparation
 
-## Landing page
+P12 remains open. Started from public main at a8e114e. No deployment, hosted configuration or remote database changes. Keep automatic deployments disconnected until approved. Commit and push completed work to Wa-mu/dcrafts without secrets, original photos or customer data.
 
-Open [D’Crafts](http://127.0.0.1:3000/) or use `Start Dcrafts.cmd`. The homepage now includes the studio photo collection, in-stock stems, featured pieces, a main flower picker, gift filters and FAQs. The picker uses the existing builder's stem query parameter. See D18 for catalog behavior.
+Hosted origin validation now rejects invalid DNS labels and trailing dots, including localhost aliases. All four SQL fixtures passed and rolled back against local Supabase through 01000. The [readiness report](../scripts/release-readiness.sql) passed 10 of 13 locally. Demo records, missing production stem stock and missing policy text are expected here. Run it again on the approved target.
 
-The production demo built locally. Lint, TypeScript and 17 unit tests passed. Chrome checked landing layout from 320 to 1440 pixels, section links, FAQs, occasion filtering and the handoff of a stem and shade into the builder. Database migrations through 01000 remain local. No schema or deployment changes were needed.
+A clean Node 24 install and npm run verify passed lint, type checking, 17 tests and the production build without local credentials. npm reported ESLint peer warnings.
 
-## Before release
+## Next step
 
-The [release report](../scripts/release-readiness.sql) flagged the expected demo records, missing production stem category stock and absent policy text locally. No hosted change or deployment was performed. Confirm the host and preview origin, review 00600–01000 against the last verified hosted state and back up before approved migration. Verify Google and payment proof flows, rotate OAuth credentials and confirm the admin identity, catalog, merchant details, policies and finance assumptions. See [future updates](TESTING.md) and [remaining tasks](TASKS.md).
+Confirm hosting and an isolated preview origin. The shell lacks the four valid hosted settings required by npm run check:deploy. Configure them privately per the [release checklist](DEPLOYMENT.md). Review CI, verify project identity, backups and migration history (last hosted development check through 00500), then dry-run 00600–01000 before requesting migration and preview approval. Never copy demo data.
+
+Rotate OAuth credentials, configure exact redirects and test sign-in, checkout, proof isolation, inventory and rollback in preview. Confirm commercial hosting, admin identity, merchant details, catalog, finance assumptions and policies before production approval.

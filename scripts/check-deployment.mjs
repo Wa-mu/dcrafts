@@ -8,6 +8,10 @@ function hostedOrigin(value) {
       url.protocol === "https:" &&
       (value === url.origin || value === url.origin + "/") &&
       url.hostname.includes(".") &&
+      url.hostname.length <= 253 &&
+      url.hostname.split(".").every((label) =>
+        /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label),
+      ) &&
       !isIP(url.hostname) &&
       !url.hostname.endsWith(".localhost")
     );

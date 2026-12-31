@@ -16,6 +16,10 @@ test("hosted builds require separate HTTPS origins and all credentials", () => {
     "http://localhost:3000",
     "https://127.0.0.1",
     "https://a.localhost",
+    "https://localhost.",
+    "https://shop.localhost.",
+    "https://shop..example.org",
+    "https://-preview.example.org",
     "https://example.org/shop",
     env.NEXT_PUBLIC_SUPABASE_URL,
   ])
