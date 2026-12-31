@@ -1,6 +1,10 @@
 # D'Crafts
 
-D'Crafts is a Filipino handmade flower shop. The local app uses Next.js App Router, strict TypeScript and Tailwind CSS.
+D'Crafts is a Filipino handmade flower shop built with Next.js App Router, TypeScript, Tailwind CSS and Supabase.
+
+[View the studio preview on Vercel](https://dcrafts-lw2ipzy4m-washu3.vercel.app) · [Build checks](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml)
+
+The preview shows the studio and links to Instagram. Vercel may require sign-in. Online orders are closed. To explore the catalog, checkout and staff tools with fictional data, use the local demo below.
 
 ## Try the local demo
 

@@ -2,6 +2,10 @@
 
 ## Release candidate
 
+The Vercel project is `washu3/dcrafts`. Install the [Vercel GitHub App](https://github.com/apps/vercel) for Wa-mu/dcrafts and connect it under Project Settings → Git. Check the production branch before enabling automatic deployments. Use a feature branch for previews.
+
+With all four site and Supabase settings absent, a Vercel preview displays the studio photo and Instagram link. Partial settings and missing production configuration fail the build. Use `vercel deploy --environment preview --scope washu3` from a clean linked checkout for manual previews. The first upload can otherwise default to production.
+
 Use Node 24, the repository root, `npm ci` and `npm run build`. The current plan targets Vercel. The existing Netlify configuration remains available if the owner chooses it. Use the npm build command on either host so the configuration checks run. Keep automatic deployments disconnected until approved. Review the exact commit and both [CI jobs](https://github.com/Wa-mu/dcrafts/actions/workflows/verify.yml) before promotion.
 
 ### Environment checks

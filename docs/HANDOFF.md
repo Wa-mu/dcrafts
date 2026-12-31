@@ -1,15 +1,7 @@
 # D’Crafts handoff · 2026-12-31
 
-## Release preparation
+Vercel reports [studio preview](https://dcrafts-lw2ipzy4m-washu3.vercel.app) ready for 2eb28e5, deployed from a Git archive via CLI. Local preview verification passed lint, TypeScript, 18 tests, build and HTTP 200 with noindex, studio text and Instagram link. Hosted page interaction remains untested. The first upload defaulted to production and failed the required configuration checks. No orders or hosted database changes.
 
-P12 remains open. Started from public main at a8e114e. No deployment, hosted configuration or remote database changes. Keep automatic deployments disconnected until approved. Commit and push completed work to Wa-mu/dcrafts without secrets, original photos or customer data.
+P12 remains open. Install the Vercel GitHub App for Wa-mu/dcrafts and connect it to washu3/dcrafts. Set the four hosted variables privately per [deployment](DEPLOYMENT.md). Review CI, backups and migrations 00600–01000 against last verified hosted development 00500 before requesting database approval. Never publish demo data.
 
-Hosted origin validation now rejects invalid DNS labels and trailing dots, including localhost aliases. All four SQL fixtures passed and rolled back against local Supabase through 01000. The [readiness report](../scripts/release-readiness.sql) passed 10 of 13 locally. Demo records, missing production stem stock and missing policy text are expected here. Run it again on the approved target.
-
-A clean Node 24 install and npm run verify passed lint, type checking, 17 tests and the production build without local credentials. npm reported ESLint peer warnings.
-
-## Next step
-
-Confirm hosting and an isolated preview origin. The shell lacks the four valid hosted settings required by npm run check:deploy. Configure them privately per the [release checklist](DEPLOYMENT.md). Review CI, verify project identity, backups and migration history (last hosted development check through 00500), then dry-run 00600–01000 before requesting migration and preview approval. Never copy demo data.
-
-Rotate OAuth credentials, configure exact redirects and test sign-in, checkout, proof isolation, inventory and rollback in preview. Confirm commercial hosting, admin identity, merchant details, catalog, finance assumptions and policies before production approval.
+Verify OAuth rotation and redirects, admin access, proof isolation, commerce flows and rollback. Confirm commercial plan, merchant details, catalog, policies and finance assumptions. Run the release report on the target before opening checkout.

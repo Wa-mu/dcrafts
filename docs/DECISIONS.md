@@ -21,4 +21,6 @@
 | D17 | Implemented locally 2026-12-30 | Pick a main flower from the bouquet's existing variants. Default to the first addition and choose a remaining variant if removed. Mark its order snapshot after server validation. Quantity and pricing stay unchanged. Legacy carts without a selection remain valid. |
 | D18 | Implemented locally 2026-12-30 | Use the root route as a long storefront page. Keep all four studio photos independent of the catalog. Show available products, gift links from occasion tags and a main flower picker that opens the builder with an existing variant ID. Hide the picker if assembly or pictured stems are unavailable. |
 
+| D19 | Preview 2026-12-31 | Allow a studio page on Vercel previews without shop configuration so the owner can share a photo and Instagram link without publishing demo data. Require all shop settings for production or a configured preview. |
+
 Record substantive changes as a new row with date, reason, consequences, status and owner approval if needed. Confirm actual owner inputs in PROJECT.md. Existing Instagram palette/catalog have not been inspected.
