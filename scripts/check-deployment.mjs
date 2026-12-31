@@ -42,21 +42,29 @@ export function deploymentErrors(env) {
   const errors = [];
   const site = env.NEXT_PUBLIC_SITE_URL;
   const backend = env.NEXT_PUBLIC_SUPABASE_URL;
-  if (!hostedOrigin(site))
-    errors.push("NEXT_PUBLIC_SITE_URL must be the HTTPS app origin.");
-  if (!hostedOrigin(backend))
-    errors.push("NEXT_PUBLIC_SUPABASE_URL must be the HTTPS project origin.");
-  else if (new URL(backend).origin === (site || "").replace(/\/$/, ""))
-    errors.push("Use distinct application and Supabase origins.");
-  const ref = backend?.match(/^https:\/\/([\w-]+)\.supabase\.co\/?$/)?.[1];
-  if (!matchesKey(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, "anon", ref))
-    errors.push(
-      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY requires a publishable or matching anon key.",
-    );
-  if (!matchesKey(env.SUPABASE_SERVICE_ROLE_KEY, "service_role", ref))
-    errors.push(
-      "SUPABASE_SERVICE_ROLE_KEY requires a server-only credential for proof uploads.",
-    );
+  const studioPreview =
+    env.VERCEL === "1" &&
+    env.VERCEL_ENV === "preview" &&
+    !site && !backend &&
+    !env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY &&
+    !env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!studioPreview) {
+    if (!hostedOrigin(site))
+      errors.push("NEXT_PUBLIC_SITE_URL must be the HTTPS app origin.");
+    if (!hostedOrigin(backend))
+      errors.push("NEXT_PUBLIC_SUPABASE_URL must be the HTTPS project origin.");
+    else if (new URL(backend).origin === (site || "").replace(/\/$/, ""))
+      errors.push("Use distinct application and Supabase origins.");
+    const ref = backend?.match(/^https:\/\/([\w-]+)\.supabase\.co\/?$/)?.[1];
+    if (!matchesKey(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, "anon", ref))
+      errors.push(
+        "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY requires a publishable or matching anon key.",
+      );
+    if (!matchesKey(env.SUPABASE_SERVICE_ROLE_KEY, "service_role", ref))
+      errors.push(
+        "SUPABASE_SERVICE_ROLE_KEY requires a server-only credential for proof uploads.",
+      );
+  }
   if (env.DCRAFTS_LOCAL_DEMO && env.DCRAFTS_LOCAL_DEMO !== "false")
     errors.push("Disable DCRAFTS_LOCAL_DEMO on hosted builds.");
   if (

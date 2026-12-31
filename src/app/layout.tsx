@@ -4,6 +4,8 @@ import { Flower2 } from "lucide-react";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "@fontsource-variable/playfair-display/index.css";
 import { Install } from "@/components/install";
+import Image from "next/image";
+import { InstagramLink } from "@/components/ui";
 import { Navigation } from "@/components/navigation";
 import { localDemo } from "@/lib/demo";
 import "./globals.css";
@@ -13,6 +15,22 @@ export const metadata: Metadata = {
   description: "Handmade chenille flowers and bouquets in the Philippines.",
 };
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  if (process.env.VERCEL_ENV === "preview" && !process.env.NEXT_PUBLIC_SUPABASE_URL)
+    return (
+      <html lang="en">
+        <body>
+          <main className="mx-auto grid min-h-screen max-w-7xl items-center gap-8 p-6 md:grid-cols-2 md:p-12">
+            <div>
+              <p className="brand"><Flower2 aria-hidden="true" /> D’Crafts</p>
+              <h1 className="my-6 text-5xl">Handmade flowers that stay in bloom</h1>
+              <p className="mb-6">We make chenille bouquets by hand in the Philippines. Online ordering opens soon. Visit our studio on Instagram for colors and availability.</p>
+              <InstagramLink className="button primary" />
+            </div>
+            <Image src="/images/bouquet-mixed-garden.webp" alt="A mixed bouquet of handmade chenille flowers" width={900} height={1100} className="w-full rounded-3xl object-cover" preload />
+          </main>
+        </body>
+      </html>
+    );
   return (
     <html lang="en">
       <body>

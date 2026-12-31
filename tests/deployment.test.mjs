@@ -8,6 +8,17 @@ const env = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "x".repeat(22),
   SUPABASE_SERVICE_ROLE_KEY: "sb_secret_" + "y".repeat(22),
 };
+test("only an empty Vercel preview can build without shop settings", () => {
+  const preview = { VERCEL: "1", VERCEL_ENV: "preview" };
+  assert.deepEqual(deploymentErrors(preview), []);
+  assert.ok(deploymentErrors({ ...preview, VERCEL_ENV: "production" }).length);
+  for (const [name, value] of Object.entries({
+    ...env,
+    DCRAFTS_LOCAL_DEMO: "true",
+    NEXT_PUBLIC_OTHER: env.SUPABASE_SERVICE_ROLE_KEY,
+  }))
+    assert.ok(deploymentErrors({ ...preview, [name]: value }).length);
+});
 test("hosted builds require separate HTTPS origins and all credentials", () => {
   assert.deepEqual(deploymentErrors(env), []);
   for (const key of Object.keys(env))
